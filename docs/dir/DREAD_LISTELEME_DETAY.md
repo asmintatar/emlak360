@@ -1,0 +1,154 @@
+# DİR / DREAD Risk Analizi — İlan Listeleme, Arama ve Detay
+
+| | |
+|---|---|
+| **Modül** | İlan Listeleme, Arama ve Detay (Görev 4) |
+| **Sorumlu** | Kübra |
+| **İlgili Issue** | #12 (LIST-01) |
+| **Değerlendirme tarihi** | 24 Kasım 2026 |
+| **Değerlendirilen sürüm** | `feature/listing-search`, commit `76c4d2f` |
+| **Yöntem** | `docs/AI_REHBER.md` Bölüm 9 (DREAD, 0–10 puan, ortalama = DİR skoru) |
+
+Bu belge, `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 5** ve **Risk 6**'yı değerlendirir. (`docs/tasks/kubra.md` içinde bu riskler "Risk 1" ve "Risk 2" olarak geçer.)
+
+## Özet
+
+| No | Risk | D | R | E | A | D | DİR skoru | Seviye | Durum |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | Açık — frontend önlemleri alındı, backend önlemleri bekliyor |
+| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | Açık — frontend önlemleri alındı, backend önlemleri bekliyor |
+
+**Puanlama yaklaşımı:** Puanlar riskin **önlem alınmamış hâli** için verilmiştir (doğal risk). Alınan önlemlerin etkisi her riskin sonundaki "Kalan risk" bölümünde ayrıca değerlendirilmiştir. Eşikler rehberdeki proje içi ölçeğe göredir (0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek).
+
+---
+
+## Risk 5 — Arama ve filtreleme işlemlerinde hatalı veri işleme
+
+### Açıklama
+
+Kullanıcının arama ve filtre girdilerinin yanlış işlenmesi sonucu:
+
+- Kriterlere uyan ilanların listede görünmemesi veya uymayanların görünmesi (ör. fiyat aralığı dışında ilan),
+- Sıralamanın hatalı olması,
+- **Yayınlanmamış (PENDING / REJECTED) ilanların herkese açık listede görünmesi**: denetlenmemiş, sahte olabilecek ilanların kullanıcıya ulaşması (bkz. Risk 4),
+- Geçersiz girdilerin (harf içeren fiyat, negatif değer, min > max, çok uzun arama metni) sayfayı bozması veya anlamsız sonuç üretmesi,
+- Türkçe karakter ve büyük/küçük harf farkları (İ/i, I/ı) yüzünden aramanın sonuç vermemesi,
+- Sayfalama ile filtrelerin uyumsuz çalışması (ör. filtre daralınca boş bir sayfada kalmak).
+
+### Puanlar ve gerekçeleri
+
+| Kriter | Puan | Gerekçe |
+|---|---:|---|
+| **D** — Damage Potential | 6 | Doğrudan para veya veri kaybı oluşturmaz; ancak kullanıcıyı yanıltır, ilan sahiplerinin ilanlarını görünmez kılar. En kötü durum, onaylanmamış/reddedilmiş ilanların yayına sızmasıdır; bu, yönetici denetimini (Asmin) boşa çıkarır ve sahte ilan riskini artırır. Bu nedenle orta-üst düzeyde puanlanmıştır. |
+| **R** — Reproducibility | 8 | Filtreleme mantığındaki bir hata deterministiktir: aynı URL ve aynı veriyle her seferinde aynı yanlış sonucu verir. Hata yalnızca belirli veri kombinasyonlarında ortaya çıkabileceği için 10 verilmemiştir. |
+| **E** — Exploitability | 7 | Tetiklemek için araç veya bilgi gerekmez: filtreler URL'de açıkça durduğu için herkes adres çubuğunda değeri değiştirebilir (ör. `?minPrice=abc`, `?page=99`). Ancak bu girdilerin gerçek bir zarara dönüşmesi için kodda doğrulama eksikliği bulunması gerekir. |
+| **A** — Affected Users | 8 | İlan listeleme, sitenin ana işlevidir; ziyaretçilerin neredeyse tamamı bu sayfayı kullanır. Hatalı bir filtre tüm kullanıcıları, gizli ilan sızıntısı da ilan sahiplerini etkiler. |
+| **D** — Discoverability | 7 | Yanlış sonuçlar kullanıcılar tarafından görece kolay fark edilir; parametrelerin URL'de görünmesi deneme yapmayı kolaylaştırır. Ancak "eksik ilan" türü hatalar (görünmesi gereken ilanın görünmemesi) kullanıcı tarafından fark edilmeyebilir. |
+| **DİR skoru** | **7,2** | (6 + 8 + 7 + 8 + 7) / 5 = 36 / 5 = **7,2 → Yüksek** |
+
+### Alınan önlemler (frontend ve örnek veri katmanı)
+
+| Önlem | Nerede | Doğrulayan test |
+|---|---|---|
+| Yalnızca `status === 'APPROVED'` ilanlar listelenir; filtrelerden **önce** uygulanır | `listingsService.js` | LST-01 |
+| Fiyat ve metrekare girdileri doğrulanır: sayı olmayan veya negatif değer → 400 | `listingsService.js` (`toNumber`) | LST-12, LST-13 |
+| Minimum > maksimum kontrolü (fiyat ve m²) → 400 | `listingsService.js` (`checkRange`) | LST-14 |
+| Arama metni en fazla 100 karakter → 400 | `listingsService.js`, arama kutusunda `maxLength` | LST-08 |
+| Türkçe uyumlu büyük/küçük harf duyarsız karşılaştırma (`toLocaleLowerCase('tr-TR')`) | `listingsService.js` (`normalize`) | LST-06, LST-09 |
+| Sıralama yalnızca izinli değerlerden biri olabilir; bilinmeyen değer → varsayılan "en yeni" (beyaz liste) | `listingsService.js` (`SORTERS`) | LST-03, LST-15, LST-16 |
+| Geçersiz/aşırı sayfa numarası geçerli aralığa çekilir | `listingsService.js` | LST-05 |
+| Sayfa boyutu kullanıcıdan alınmaz, sabittir (`PAGE_SIZE = 6`); çok büyük yanıt istenemez | `listingsService.js` | LST-02 |
+| Formda min > max anında uyarılır, istek gönderilmez (hızlı geri bildirim; servis kontrolü yedek katmandır) | `ListingsPage.jsx` (`FilterPanel`) | UI-05 ⏳ |
+| Filtre, arama veya sıralama değişince sayfa 1'e dönülür | `ListingsPage.jsx` (`updateParams`) | UI-11 ⏳ |
+| Hızlı art arda filtre değişiminde eski yanıtın yenisinin üzerine yazılması engellenir | `ListingsPage.jsx` (`ignore` bayrağı) | Kod incelemesi |
+| Hatalı girdi, boş sonuç ve yükleniyor durumları için ayrı ekranlar | `ListingsPage.jsx` | UI-02, UI-06, UI-07 ⏳ |
+| Otomatik regresyon testleri: `node --test src/features/listings/` | `listingsService.test.js` | LST-01 … LST-22 (22/22 geçti) |
+
+### Önerilen önlemler (backend yazılırken)
+
+| Önlem | Neden |
+|---|---|
+| Sorgu parametrelerinin **Zod** ile doğrulanması (projenin ortak doğrulama aracı) | Frontend doğrulaması atlanabilir; asıl güvenlik sınırı sunucudur. |
+| `status: 'APPROVED'` koşulunun **Prisma sorgusunun `where` kısmında** uygulanması | Gizli ilanlar veritabanından hiç çekilmez; sonradan filtrelemeyi unutma riski kalmaz. |
+| Sayfalamanın veritabanında `skip` / `take` ile yapılması, sayfa boyutunun sunucuda sabit tutulması | Tüm tabloyu belleğe çekmek performans ve kötüye kullanım riski oluşturur (API-02). |
+| Sıralama alanının beyaz listeyle Prisma `orderBy`'a çevrilmesi | Kullanıcı girdisinin doğrudan sorguya gitmesi engellenir. |
+| Ham SQL yerine Prisma sorgu oluşturucunun kullanılması | Prisma parametreli sorgu üretir; SQL enjeksiyonu riskini azaltır. |
+| LST-01 … LST-20 senaryolarının API üzerinden tekrar çalıştırılması | Örnek veride doğrulanan davranışın gerçek veride de aynı olduğu kanıtlanmalıdır. |
+| İl/ilçe için açılır liste veya kısmi eşleşme kararı | Şu an tam eşleşme gerekiyor; "İst" yazan kullanıcı sonuç alamıyor (bilinen kısıt). |
+
+### Kalan risk
+
+Frontend önlemleri sayesinde **E** (geçersiz girdiler artık reddediliyor) ve **D-Discoverability** (hatalar açık mesajla gösteriliyor, sessiz yanlış sonuç azaldı) düşmüştür. Ancak backend henüz yazılmadığı için asıl güvenlik sınırı (sunucu tarafı doğrulama ve `APPROVED` filtresi) **mevcut değildir**. Risk bu nedenle **açık** tutulmaktadır. Backend önlemleri uygulanıp API testleri geçtikten sonra yeniden puanlanacaktır.
+
+---
+
+## Risk 6 — İlan detay bilgilerinin eksik veya hatalı gösterilmesi
+
+### Açıklama
+
+İlan detay sayfasında:
+
+- Fiyatın yanlış biçimde gösterilmesi (ör. kiralık ilanda "/ay" eksik olunca 28.000 TL'lik kiranın satış fiyatı sanılması, basamak ayırıcı hatası),
+- Konum, metrekare, oda sayısı veya ilan tipinin hatalı ya da boş görünmesi,
+- Görsellerin yüklenmemesi veya galeri hatası,
+- **İlan sahibinin paylaşılmaması gereken kişisel bilgilerinin (e-posta vb.) gösterilmesi**,
+- **Yayınlanmamış bir ilana ilan numarası tahmin edilerek erişilmesi** (numaralar sıralı: `/ilanlar/9`, `/ilanlar/10` ...),
+- Geçersiz veya olmayan ilan numarasında sayfanın bozulması.
+
+### Puanlar ve gerekçeleri
+
+| Kriter | Puan | Gerekçe |
+|---|---:|---|
+| **D** — Damage Potential | 7 | Fiyat ve konum, kullanıcının kararını doğrudan etkiler: yanlış bilgiyle ilan sahibiyle görüşmeye gidebilir, yanlış fiyat üzerinden pazarlık yapabilir. İlan sahibinin kişisel verisinin açığa çıkması gizlilik (KVKK) sorunudur. Bu iki etki nedeniyle Risk 5'ten bir puan yüksek verilmiştir. |
+| **R** — Reproducibility | 7 | Biçimlendirme hataları aynı veriyle her seferinde tekrar eder. Ancak bir kısmı yalnızca belirli verilerde görülür (ör. oda sayısı boş olan arsa ilanları, görselsiz ilanlar), bu yüzden 8 yerine 7 verilmiştir. |
+| **E** — Exploitability | 6 | İlan numaraları sıralı olduğu için gizli ilanlara erişim denemesi adres çubuğundan, araçsız yapılabilir. Buna karşılık biçimlendirme hataları kullanıcı tarafından "istismar edilen" değil, kendiliğinden ortaya çıkan hatalardır. Bu karışık durum orta puanla yansıtılmıştır. |
+| **A** — Affected Users | 6 | Hata genellikle belirli ilanları ve o ilanlara bakan kullanıcıları etkiler; Risk 5'teki gibi tüm listeyi değil. Kişisel veri sızıntısı ise her ilan sahibini etkileyebileceği için düşük de verilmemiştir. |
+| **D** — Discoverability | 8 | Detay sayfası tamamen görünürdür: yanlış fiyat veya eksik bilgi ilk bakışta fark edilir; sıralı ilan numaraları da kolayca tahmin edilir. |
+| **DİR skoru** | **6,8** | (7 + 7 + 6 + 6 + 8) / 5 = 34 / 5 = **6,8 → Orta** (yüksek seviyeye yakın) |
+
+### Alınan önlemler (frontend ve örnek veri katmanı)
+
+| Önlem | Nerede | Doğrulayan test |
+|---|---|---|
+| Fiyat, tarih ve etiketler **tek bir yardımcı dosyadan** biçimlendirilir (liste ve detay aynı kodu kullanır, tutarsızlık oluşmaz) | `listingFormat.js` | LST-21, LST-22 |
+| Kiralık ilanlarda fiyatın sonuna "/ ay" eklenir | `listingFormat.js` (`formatPrice`) | LST-22 |
+| Bilinmeyen bir enum değeri boş bırakılmaz, ham hâliyle gösterilir (hata gizlenmez) | `listingFormat.js` (`labelOf`) | Kod incelemesi |
+| Eksik alanlar için açık metin: "Belirtilmemiş", "Açıklama eklenmemiş", "Görsel eklenmemiş" | `ListingDetailPage.jsx` | UI-18 ⏳ |
+| Onaylanmamış ilan, hiç olmayan ilanla **aynı** 404 yanıtını alır (gizli ilanın varlığı sızdırılmaz) | `listingsService.js` (`fetchListingById`) | LST-20, UI-21, UI-22 ⏳ |
+| Geçersiz numara (400) ve bulunamayan ilan (404) için ayrı, anlaşılır hata ekranları | `listingsService.js`, `ListingDetailPage.jsx` | LST-18, LST-19, UI-19, UI-20 ⏳ |
+| İlan sahibinin yalnızca adı gösterilir | `ListingDetailPage.jsx` | UI-23 ⏳ |
+| İlan açıklaması düz metin olarak gösterilir; HTML olarak yorumlanmaz (React metni otomatik kaçışlar, `dangerouslySetInnerHTML` kullanılmaz). Açıklamaya yazılan zararlı kod çalışmaz (XSS) | `ListingDetailPage.jsx` | Kod incelemesi |
+| Detay bilgilerinin test verisiyle karşılaştırılması | Test belgesi | UI-16 ⏳ |
+
+### Önerilen önlemler (backend yazılırken)
+
+| Önlem | Neden |
+|---|---|
+| `GET /api/listings/:id` yanıtında Prisma `select` ile **yalnızca izinli alanların** seçilmesi; ilan sahibi için yalnızca `id` ve `name` | Kişisel verinin yanlışlıkla API'den dönmesi engellenir (API-01). Arayüzde göstermemek yeterli değildir; veri ağ yanıtında görünür. |
+| İlan numarasının Zod ile doğrulanması (pozitif tam sayı) | Geçersiz girdinin veritabanına ulaşmadan reddedilmesi. |
+| `APPROVED` olmayan ilanlar için 403 değil **404** dönülmesi | Numara tahmin edenlere gizli ilanın var olduğu bilgisi verilmez. |
+| Fiyatın `Int` (TL) olarak saklanması ve ilan oluştururken doğrulanması (Yağız ile) | Veri kaynağındaki hata, gösterimde düzeltilemez. |
+| Görsel adreslerinin ilan oluştururken doğrulanması (Yağız ile) | Bozuk görsel adreslerinin galeriyi bozmasının önlenmesi. |
+
+### Kalan risk ve bilinen kısıtlar
+
+- Frontend önlemleriyle **D-Damage** ve **R** düşmüştür (ortak biçimlendirme, tutarlı hata ekranları). Ancak kişisel veri ve gizli ilan korumasının asıl yeri backend olduğu için risk **açık** tutulmaktadır.
+- **Tarih ve saat dilimi:** `createdAt` UTC olarak saklanır, tarayıcının yerel saatine göre gösterilir. Gece yarısına yakın oluşturulan bir ilanın tarihi, farklı saat dilimindeki kullanıcıda bir gün farklı görünebilir. Türkiye içindeki kullanım için etkisi düşüktür.
+- **Görselsiz ilan görünümü** örnek veriyle test edilemiyor (görselsiz tek ilan reddedilmiş durumda). Gerçek veride doğrulanacaktır.
+
+---
+
+## Takip
+
+| Ne zaman | Yapılacak |
+|---|---|
+| Sayfalar `App.jsx`'e bağlandığında (Nurşen ile) | UI ve MOB testlerinin yapılması, "⏳" işaretli önlemlerin doğrulanması |
+| Backend yazıldığında (Yağız'ın `Listing` modelinden sonra) | Önerilen önlemlerin uygulanması, API testleri, **her iki riskin yeniden puanlanması** |
+| Her değerlendirmede | Bu belgedeki tarih, sürüm ve durum sütunlarının güncellenmesi |
+
+## İlgili belgeler
+
+- Test senaryoları: `docs/quality/LISTELEME_TEST_SENARYOLARI.md`
+- Görev tanımı: `docs/tasks/kubra.md`
+- Ortak rehber, DREAD yöntemi: `docs/AI_REHBER.md` Bölüm 9
+- API sözleşmesi: `docs/architecture/API_CONTRACT.md`

@@ -24,6 +24,7 @@ Sonuç sütununda kullanılan işaretler:
 | İşaret | Anlamı |
 |---|---|
 | ✅ Geçti | Test çalıştırıldı, beklenen sonuç alındı |
+| ◐ Kısmen | Testin bir bölümü çalıştırıldı ve geçti; kalan bölümü notta belirtilmiştir |
 | ❌ Kaldı | Test çalıştırıldı, beklenen sonuç alınamadı |
 | ⏳ Bekliyor | Test henüz çalıştırılamadı (nedeni bölüm başında yazılı) |
 
@@ -117,25 +118,37 @@ node --test src/features/listings/
 
 ## 4. Arayüz testleri (tarayıcıda, manuel)
 
-**Neden bekliyor:** `ListingsPage` ve `ListingDetailPage`, `App.jsx` içindeki `/ilanlar` ve `/ilanlar/:id` rotalarına henüz bağlanmamıştır. `App.jsx` Nurşen'in dosyası olduğu için bağlantı onunla koordine edilerek yapılacaktır.
+**Durum:** `ListingsPage` ve `ListingDetailPage`, `App.jsx` içindeki rotalara henüz kalıcı olarak bağlanmamıştır. `App.jsx` Nurşen'in dosyası olduğu için kalıcı bağlantı onunla koordine edilerek yapılacaktır.
+
+**1. tur — 24 Kasım 2026:**
+
+| | |
+|---|---|
+| **Kapsam** | Listeleme sayfası (6 kontrol) |
+| **Ortam** | Vite geliştirme sunucusu (`localhost:5173`), VS Code yerleşik tarayıcısı, örnek veri |
+| **Yöntem** | Rotalar test süresince `App.jsx`'e **geçici olarak** eklendi; test sonrası geri alındı, commit edilmedi |
+| **Test eden** | Kübra |
+| **Sonuç** | 5 test geçti, 1 test kısmen geçti, kalan yok |
+
+Not: Kullanılan tarayıcı paneli yaklaşık 215 px genişliğindeydi; bu, sitenin desteklediği en küçük genişliğin (320 px, `index.css`) altında olduğu için kartlarda görülen sağ kenar kesilmesi hata olarak değerlendirilmemiştir. Mobil testler Bölüm 5'te standart genişliklerle yapılacaktır.
 
 ### 4.1. Listeleme sayfası (`/ilanlar`)
 
 | No | Senaryo | Adımlar | Beklenen sonuç | Sonuç |
 |---|---|---|---|---|
-| UI-01 | Kart bilgileri | `/ilanlar` aç | Her kartta görsel, başlık, TL biçiminde fiyat, il/ilçe, tür, satılık/kiralık rozeti, m² var | ⏳ Bekliyor |
+| UI-01 | Kart bilgileri | `/ilanlar` aç | Her kartta görsel, başlık, TL biçiminde fiyat, il/ilçe, tür, satılık/kiralık rozeti, m² var | ✅ Geçti (1. tur) |
 | UI-02 | Yükleniyor durumu | Sayfayı aç / filtre değiştir | "Yükleniyor..." göstergesi görünür, eski kartlar soluklaşır | ⏳ Bekliyor |
-| UI-03 | Arama | Kutuya "villa" yaz, Ara'ya bas | Yalnızca eşleşen ilanlar; URL'de `search=villa` | ⏳ Bekliyor |
-| UI-04 | Filtre uygulama | İl: İzmir, Kiralık seç, Filtrele | Yalnızca ilan 6; URL'de `city` ve `listingType` | ⏳ Bekliyor |
+| UI-03 | Arama | Kutuya "villa" yaz, Ara'ya bas | Yalnızca eşleşen ilanlar; URL'de `search=villa` | ✅ Geçti (1. tur) |
+| UI-04 | Filtre uygulama | İl: İzmir, Kiralık seç, Filtrele | Yalnızca ilan 6; URL'de `city` ve `listingType` | ✅ Geçti (1. tur) |
 | UI-05 | Form doğrulaması | Min fiyat 5000000, max 1000000, Filtrele | Formda "Minimum fiyat, maksimum fiyattan büyük olamaz" uyarısı; istek gönderilmez | ⏳ Bekliyor |
 | UI-06 | Elle bozulmuş URL | `/ilanlar?minPrice=abc` aç | Kırmızı hata mesajı ve "Filtreleri temizle" butonu | ⏳ Bekliyor |
 | UI-07 | Boş sonuç | "zzzyyy" ara | "Aramana uygun ilan bulunamadı" ve temizle butonu | ⏳ Bekliyor |
 | UI-08 | Filtreleri temizle | Filtre uygula, Temizle'ye bas | Tüm filtreler ve arama kutusu sıfırlanır; 8 ilan | ⏳ Bekliyor |
 | UI-09 | Sıralama | "Fiyat: düşükten yükseğe" seç | Kartlar fiyata göre artan; URL'de `sort=price_asc` | ⏳ Bekliyor |
-| UI-10 | Sayfalama | 2. sayfaya geç, sonra Önceki | Doğru ilanlar; aktif sayfa vurgulu; ilk/son sayfada ilgili buton pasif | ⏳ Bekliyor |
+| UI-10 | Sayfalama | 2. sayfaya geç, sonra Önceki | Doğru ilanlar; aktif sayfa vurgulu; ilk/son sayfada ilgili buton pasif | ◐ Kısmen (1. tur): 2. sayfaya geçiş ve son sayfada pasif "Sonraki" doğrulandı; "Önceki" denenmedi |
 | UI-11 | Filtre değişince sayfa 1 | 2. sayfadayken filtre uygula | Sayfa 1'e döner (URL'den `page` kalkar) | ⏳ Bekliyor |
-| UI-12 | Sayfa yenileme | Filtre uygula, F5 | Filtreler ve sonuçlar korunur | ⏳ Bekliyor |
-| UI-13 | Geri tuşu | Filtre uygula, tarayıcıda Geri | Önceki filtre durumu geri gelir, form da güncellenir | ⏳ Bekliyor |
+| UI-12 | Sayfa yenileme | Filtre uygula, F5 | Filtreler ve sonuçlar korunur | ✅ Geçti (1. tur) |
+| UI-13 | Geri tuşu | Filtre uygula, tarayıcıda Geri | Önceki filtre durumu geri gelir, form da güncellenir | ✅ Geçti (1. tur) |
 | UI-14 | Karttan detaya geçiş | Bir karta tıkla | `/ilanlar/:id` açılır | ⏳ Bekliyor |
 | UI-15 | Klavye erişimi | Tab ile kartlar arasında gez, Enter | Odaklanan kart çerçeveyle belli olur, Enter detayı açar | ⏳ Bekliyor |
 
@@ -185,13 +198,13 @@ node --test src/features/listings/
 
 | Görev dosyasındaki senaryo | Bu belgedeki testler | Durum |
 |---|---|---|
-| İlanların doğru listelenmesi | LST-01, LST-02, UI-01 | Servis ✅, arayüz ⏳ |
+| İlanların doğru listelenmesi | LST-01, LST-02, UI-01 | Servis ✅, arayüz ✅ |
 | Yayınlanmamış ilanların listede görünmemesi | LST-01, LST-20, UI-21, UI-22 | Servis ✅, arayüz ⏳ |
-| Anahtar kelime araması | LST-06, UI-03 | Servis ✅, arayüz ⏳ |
-| Tekli ve çoklu filtreler | LST-09, LST-10, UI-04 | Servis ✅, arayüz ⏳ |
+| Anahtar kelime araması | LST-06, UI-03 | Servis ✅, arayüz ✅ |
+| Tekli ve çoklu filtreler | LST-09, LST-10, UI-04 | Servis ✅, arayüz ✅ |
 | Minimum/maksimum fiyat kontrolü | LST-11, LST-14, UI-05 | Servis ✅, arayüz ⏳ |
 | Sıralama seçenekleri | LST-03, LST-15, LST-16, UI-09 | Servis ✅, arayüz ⏳ |
-| Sayfalama | LST-04, LST-05, UI-10, UI-11 | Servis ✅, arayüz ⏳ |
+| Sayfalama | LST-04, LST-05, UI-10, UI-11 | Servis ✅, arayüz ◐ |
 | Boş arama sonuçları | LST-07, UI-07 | Servis ✅, arayüz ⏳ |
 | Geçersiz filtre değerleri | LST-08, LST-12, LST-13, UI-06 | Servis ✅, arayüz ⏳ |
 | Geçersiz ilan ID'si | LST-18, LST-19, UI-19, UI-20 | Servis ✅, arayüz ⏳ |

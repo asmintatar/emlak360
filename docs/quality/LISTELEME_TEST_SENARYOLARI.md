@@ -1,0 +1,212 @@
+# İlan Listeleme, Arama ve Detay — Test Senaryoları
+
+| | |
+|---|---|
+| **Modül** | İlan Listeleme, Arama ve Detay (Görev 4) |
+| **Sorumlu** | Kübra |
+| **İlgili Issue** | #12 (LIST-01) |
+| **Branch** | `feature/listing-search` |
+| **Test edilen sürüm** | commit `2d4c2d1` |
+| **Son güncelleme** | 24 Kasım 2026 |
+
+## 1. Kapsam ve mevcut durum
+
+Bu belge, ilan listeleme, arama, filtreleme, sıralama, sayfalama ve detay özelliklerinin test senaryolarını ve sonuçlarını içerir.
+
+**Önemli kısıt:** Yağız'ın `Listing` Prisma modeli henüz hazır olmadığı için backend (`GET /api/listings`, `GET /api/listings/:id`) yazılmamıştır. Frontend şu an örnek veriyle (`frontend/src/features/listings/mockListings.js`) çalışmaktadır. Bu nedenle:
+
+- **Bölüm 3 (servis testleri)** örnek veri üzerinde çalıştırılmış ve sonuçlanmıştır.
+- **Bölüm 4–5 (arayüz ve mobil testleri)** sayfalar `App.jsx` rotalarına bağlandıktan sonra tarayıcıda yapılacaktır.
+- **Bölüm 6 (backend API testleri)** backend yazıldıktan sonra yapılacaktır.
+
+Sonuç sütununda kullanılan işaretler:
+
+| İşaret | Anlamı |
+|---|---|
+| ✅ Geçti | Test çalıştırıldı, beklenen sonuç alındı |
+| ❌ Kaldı | Test çalıştırıldı, beklenen sonuç alınamadı |
+| ⏳ Bekliyor | Test henüz çalıştırılamadı (nedeni bölüm başında yazılı) |
+
+## 2. Test verisi
+
+Testlerde kullanılan 10 örnek ilan (`mockListings.js`):
+
+| ID | Durum | İl / İlçe | Tip | Tür | Fiyat (TL) | m² | Oda | Görsel |
+|---:|---|---|---|---|---:|---:|---|---:|
+| 1 | APPROVED | Muğla / Marmaris | SALE | APARTMENT | 7.250.000 | 155 | 3+1 | 2 |
+| 2 | APPROVED | İstanbul / Beşiktaş | SALE | HOUSE | 32.000.000 | 420 | 5+2 | 3 |
+| 3 | APPROVED | Ankara / Çankaya | RENT | APARTMENT | 28.000 | 118 | 2+1 | 1 |
+| 4 | APPROVED | İstanbul / Kadıköy | RENT | APARTMENT | 22.000 | 55 | 1+1 | 1 |
+| 5 | APPROVED | İzmir / Urla | SALE | LAND | 3.400.000 | 900 | — | 1 |
+| 6 | APPROVED | İzmir / Konak | RENT | COMMERCIAL | 45.000 | 80 | — | 1 |
+| 7 | APPROVED | Ankara / Yenimahalle | SALE | APARTMENT | 12.500.000 | 210 | 4+1 | 2 |
+| 8 | APPROVED | Muğla / Bodrum | SALE | HOUSE | 9.800.000 | 180 | 3+1 | 2 |
+| 9 | **PENDING** | İstanbul / Üsküdar | SALE | APARTMENT | 5.000.000 | 100 | 2+1 | 1 |
+| 10 | **REJECTED** | Ankara / Keçiören | RENT | APARTMENT | 1.000 | 40 | 1+0 | 0 |
+
+İlan 9 ve 10, "yayınlanmamış ilanlar herkese açık sayfalarda görünmemeli" kuralını test etmek için bilerek eklenmiştir.
+
+## 3. Servis testleri (otomatik)
+
+**Yöntem:** `listingsService.js` ve `listingFormat.js` fonksiyonları, Node.js'in yerleşik test aracıyla (`node:test`, ek paket gerektirmez) doğrudan çağrılır ve dönen sonuç beklenen sonuçla karşılaştırılır.
+**Test dosyası:** `frontend/src/features/listings/listingsService.test.js` (test numaraları bu belgeyle aynıdır)
+**Çalıştırma** (`frontend/` klasöründe):
+
+```bash
+node --test src/features/listings/
+```
+
+**Tarih:** 24 Kasım 2026 — **Ortam:** Node.js v26.13.1 — **Sonuç: 22/22 geçti.**
+
+### 3.1. Listeleme ve yayın durumu
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-01 | Yalnızca onaylı ilanlar listelenir | Parametresiz | Toplam 8 ilan; 9 ve 10 yok | ✅ Geçti |
+| LST-02 | Sayfa boyutu | Parametresiz | İlk sayfada 6 ilan, toplam 2 sayfa | ✅ Geçti |
+| LST-03 | Varsayılan sıralama en yeni | Parametresiz | İlk ilan ID 1 (en yeni tarihli) | ✅ Geçti |
+
+### 3.2. Sayfalama
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-04 | İkinci sayfa | `page=2` | 2 ilan döner | ✅ Geçti |
+| LST-05 | Olmayan sayfa | `page=99` | Hata vermez, son sayfa (2) döner | ✅ Geçti |
+
+### 3.3. Arama
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-06 | Büyük harfli Türkçe arama | `search=DENİZ` | İlan 1 ("Deniz Manzaralı...") bulunur | ✅ Geçti |
+| LST-07 | Sonuçsuz arama | `search=zzzyyy` | Hata yok; toplam 0, boş liste | ✅ Geçti |
+| LST-08 | Çok uzun arama metni | 101 karakter | 400 hatası, "en fazla 100 karakter" | ✅ Geçti |
+
+### 3.4. Filtreleme
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-09 | İl filtresi, küçük harf | `city=istanbul` | Yalnızca İstanbul ilanları ("İ"/"i" farkı sorun olmaz) | ✅ Geçti |
+| LST-10 | Çoklu filtre | `city=İzmir&listingType=RENT` | Yalnızca ilan 6 | ✅ Geçti |
+| LST-11 | Fiyat aralığı | `minPrice=1000000&maxPrice=10000000` | Tüm sonuçlar aralık içinde | ✅ Geçti |
+| LST-12 | Harf içeren fiyat | `minPrice=abc` | 400 hatası | ✅ Geçti |
+| LST-13 | Negatif fiyat | `minPrice=-5` | 400 hatası | ✅ Geçti |
+| LST-14 | Minimum > maksimum | `minPrice=5&maxPrice=1` | 400 hatası | ✅ Geçti |
+
+### 3.5. Sıralama
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-15 | Fiyat artan | `sort=price_asc` | Her ilan bir öncekinden pahalı veya eşit | ✅ Geçti |
+| LST-16 | Fiyat azalan | `sort=price_desc` | Her ilan bir öncekinden ucuz veya eşit | ✅ Geçti |
+
+### 3.6. İlan detayı
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-17 | Geçerli ilan | `id=1` | İlan 1 döner | ✅ Geçti |
+| LST-18 | Geçersiz numara | `id=abc` | 400 hatası | ✅ Geçti |
+| LST-19 | Olmayan ilan | `id=999` | 404 hatası | ✅ Geçti |
+| LST-20 | Onay bekleyen ilan | `id=9` (PENDING) | 404 hatası (varlığı sızdırılmaz) | ✅ Geçti |
+
+### 3.7. Biçimlendirme
+
+| No | Senaryo | Girdi | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| LST-21 | Satılık fiyat biçimi | `7250000`, SALE | `7.250.000 TL` | ✅ Geçti |
+| LST-22 | Kiralık fiyat biçimi | `28000`, RENT | `28.000 TL / ay` | ✅ Geçti |
+
+## 4. Arayüz testleri (tarayıcıda, manuel)
+
+**Neden bekliyor:** `ListingsPage` ve `ListingDetailPage`, `App.jsx` içindeki `/ilanlar` ve `/ilanlar/:id` rotalarına henüz bağlanmamıştır. `App.jsx` Nurşen'in dosyası olduğu için bağlantı onunla koordine edilerek yapılacaktır.
+
+### 4.1. Listeleme sayfası (`/ilanlar`)
+
+| No | Senaryo | Adımlar | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| UI-01 | Kart bilgileri | `/ilanlar` aç | Her kartta görsel, başlık, TL biçiminde fiyat, il/ilçe, tür, satılık/kiralık rozeti, m² var | ⏳ Bekliyor |
+| UI-02 | Yükleniyor durumu | Sayfayı aç / filtre değiştir | "Yükleniyor..." göstergesi görünür, eski kartlar soluklaşır | ⏳ Bekliyor |
+| UI-03 | Arama | Kutuya "villa" yaz, Ara'ya bas | Yalnızca eşleşen ilanlar; URL'de `search=villa` | ⏳ Bekliyor |
+| UI-04 | Filtre uygulama | İl: İzmir, Kiralık seç, Filtrele | Yalnızca ilan 6; URL'de `city` ve `listingType` | ⏳ Bekliyor |
+| UI-05 | Form doğrulaması | Min fiyat 5000000, max 1000000, Filtrele | Formda "Minimum fiyat, maksimum fiyattan büyük olamaz" uyarısı; istek gönderilmez | ⏳ Bekliyor |
+| UI-06 | Elle bozulmuş URL | `/ilanlar?minPrice=abc` aç | Kırmızı hata mesajı ve "Filtreleri temizle" butonu | ⏳ Bekliyor |
+| UI-07 | Boş sonuç | "zzzyyy" ara | "Aramana uygun ilan bulunamadı" ve temizle butonu | ⏳ Bekliyor |
+| UI-08 | Filtreleri temizle | Filtre uygula, Temizle'ye bas | Tüm filtreler ve arama kutusu sıfırlanır; 8 ilan | ⏳ Bekliyor |
+| UI-09 | Sıralama | "Fiyat: düşükten yükseğe" seç | Kartlar fiyata göre artan; URL'de `sort=price_asc` | ⏳ Bekliyor |
+| UI-10 | Sayfalama | 2. sayfaya geç, sonra Önceki | Doğru ilanlar; aktif sayfa vurgulu; ilk/son sayfada ilgili buton pasif | ⏳ Bekliyor |
+| UI-11 | Filtre değişince sayfa 1 | 2. sayfadayken filtre uygula | Sayfa 1'e döner (URL'den `page` kalkar) | ⏳ Bekliyor |
+| UI-12 | Sayfa yenileme | Filtre uygula, F5 | Filtreler ve sonuçlar korunur | ⏳ Bekliyor |
+| UI-13 | Geri tuşu | Filtre uygula, tarayıcıda Geri | Önceki filtre durumu geri gelir, form da güncellenir | ⏳ Bekliyor |
+| UI-14 | Karttan detaya geçiş | Bir karta tıkla | `/ilanlar/:id` açılır | ⏳ Bekliyor |
+| UI-15 | Klavye erişimi | Tab ile kartlar arasında gez, Enter | Odaklanan kart çerçeveyle belli olur, Enter detayı açar | ⏳ Bekliyor |
+
+### 4.2. Detay sayfası (`/ilanlar/:id`)
+
+| No | Senaryo | Adımlar | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| UI-16 | Detay bilgilerinin doğruluğu | `/ilanlar/1` aç | Başlık, fiyat (7.250.000 TL), Marmaris/Muğla, 155 m², 3+1, açıklama, yayın tarihi (20 Kasım 2026), ilan sahibi adı Bölüm 2'deki veriyle aynı | ⏳ Bekliyor |
+| UI-17 | Galeri | `/ilanlar/2` aç, küçük resimlere tıkla | Büyük görsel değişir; sayaç "2 / 3" gibi güncellenir | ⏳ Bekliyor |
+| UI-18 | Tek görselli ilan | `/ilanlar/3` aç | Küçük resim şeridi ve sayaç gösterilmez | ⏳ Bekliyor |
+| UI-19 | Geçersiz numara | `/ilanlar/abc` aç | "Geçersiz ilan numarası" ekranı ve "Tüm ilanlara dön" | ⏳ Bekliyor |
+| UI-20 | Olmayan ilan | `/ilanlar/999` aç | "İlan bulunamadı" ekranı | ⏳ Bekliyor |
+| UI-21 | Onay bekleyen ilan | `/ilanlar/9` aç | "İlan bulunamadı" ekranı (UI-20 ile aynı) | ⏳ Bekliyor |
+| UI-22 | Reddedilmiş ilan | `/ilanlar/10` aç | "İlan bulunamadı" ekranı | ⏳ Bekliyor |
+| UI-23 | Kişisel veri | `/ilanlar/1` aç | İlan sahibinin yalnızca adı görünür; e-posta vb. görünmez | ⏳ Bekliyor |
+| UI-24 | Geri dönüş filtreleri korur | Listede filtre uygula → karta tıkla → "İlanlara dön" | Aynı filtreli listeye dönülür | ⏳ Bekliyor |
+| UI-25 | Leyla entegrasyon alanı | `/ilanlar/1` aç | Sağ sütunda "Favori ve iletişim alanı — Leyla tarafından eklenecek" kutusu | ⏳ Bekliyor |
+
+## 5. Mobil uyumluluk testleri
+
+**Yöntem:** Tarayıcı geliştirici araçlarında cihaz görünümü (375 px telefon, 768 px tablet).
+**Neden bekliyor:** Bölüm 4 ile aynı.
+
+| No | Senaryo | Ekran | Beklenen sonuç | Sonuç |
+|---|---|---|---|---|
+| MOB-01 | Filtre paneli | 375 px | Panel gizli; "Filtreler" butonu açıp kapatır; aktif filtre sayısı görünür | ⏳ Bekliyor |
+| MOB-02 | Kart düzeni | 375 px | Kartlar tek sütun; yatay kaydırma yok | ⏳ Bekliyor |
+| MOB-03 | Kart düzeni | 768 px | Kartlar 2 sütun civarı; filtre paneli butonla açılır | ⏳ Bekliyor |
+| MOB-04 | Arama ve sıralama | 375 px | Arama kutusu tam genişlik; sıralama alt satırda | ⏳ Bekliyor |
+| MOB-05 | Sayfalama | 375 px | Butonlar taşmaz, gerekirse alt satıra geçer | ⏳ Bekliyor |
+| MOB-06 | Detay sayfası | 375 px | Galeri küçülür; fiyat kartı bilgilerin altına iner; özellikler tek sütun | ⏳ Bekliyor |
+
+## 6. Backend API testleri
+
+**Neden bekliyor:** `GET /api/listings` ve `GET /api/listings/:id` henüz yazılmamıştır (Yağız'ın `Listing` modeli bekleniyor). Backend yazıldığında Bölüm 3'teki LST-01…LST-20 senaryoları aynı girdilerle API üzerinden tekrar edilecek ve ek olarak aşağıdakiler kontrol edilecektir:
+
+| No | Senaryo | Beklenen sonuç | Sonuç |
+|---|---|---|---|
+| API-01 | Yanıtta gizli alan yok | İlan sahibine ait e-posta, `passwordHash` vb. dönmez | ⏳ Bekliyor |
+| API-02 | Sayfalama veritabanında | Sorgu `skip`/`take` ile yapılır, tüm tablo belleğe çekilmez | ⏳ Bekliyor |
+| API-03 | Hata yanıt biçimi | 400/404 yanıtları `API_CONTRACT.md` ile uyumlu `{ message }` döner | ⏳ Bekliyor |
+| API-04 | Frontend–backend bağlantısı | `listingsService.js` fetch'e geçirildiğinde Bölüm 4 testleri aynı sonucu verir | ⏳ Bekliyor |
+
+## 7. Görev dosyasındaki test listesiyle eşleştirme
+
+`docs/tasks/kubra.md` Adım 7'de istenen senaryolar ve bu belgedeki karşılıkları:
+
+| Görev dosyasındaki senaryo | Bu belgedeki testler | Durum |
+|---|---|---|
+| İlanların doğru listelenmesi | LST-01, LST-02, UI-01 | Servis ✅, arayüz ⏳ |
+| Yayınlanmamış ilanların listede görünmemesi | LST-01, LST-20, UI-21, UI-22 | Servis ✅, arayüz ⏳ |
+| Anahtar kelime araması | LST-06, UI-03 | Servis ✅, arayüz ⏳ |
+| Tekli ve çoklu filtreler | LST-09, LST-10, UI-04 | Servis ✅, arayüz ⏳ |
+| Minimum/maksimum fiyat kontrolü | LST-11, LST-14, UI-05 | Servis ✅, arayüz ⏳ |
+| Sıralama seçenekleri | LST-03, LST-15, LST-16, UI-09 | Servis ✅, arayüz ⏳ |
+| Sayfalama | LST-04, LST-05, UI-10, UI-11 | Servis ✅, arayüz ⏳ |
+| Boş arama sonuçları | LST-07, UI-07 | Servis ✅, arayüz ⏳ |
+| Geçersiz filtre değerleri | LST-08, LST-12, LST-13, UI-06 | Servis ✅, arayüz ⏳ |
+| Geçersiz ilan ID'si | LST-18, LST-19, UI-19, UI-20 | Servis ✅, arayüz ⏳ |
+| İlan detay bilgilerinin doğruluğu | LST-17, UI-16, UI-23 | Servis ✅, arayüz ⏳ |
+| Mobil ekran uyumluluğu | MOB-01 … MOB-06 | ⏳ |
+
+## 8. Bilinen kısıtlar
+
+- **İl/ilçe tam eşleşme ister:** "İst" yazmak İstanbul'u bulmaz. Büyük/küçük harf farkı sorun değildir. Gerçek API geldiğinde açılır listeye çevrilmesi önerilir.
+- **Oda sayısı sabit listeden seçilir** (`1+0` … `5+2`). Listede olmayan değerler (ör. `6+2`) filtrelenemez.
+- **"Görsel yok" görünümü örnek veriyle test edilemiyor:** Görselsiz tek ilan (ID 10) reddedilmiş olduğu için listede görünmez. Gerçek veride ya da örnek veriye görselsiz onaylı bir ilan eklenerek test edilmelidir.
+- **Servis testleri örnek veri üzerindedir.** Gerçek veritabanıyla davranışın aynı olduğu Bölüm 6'da doğrulanacaktır.
+
+## 9. İlgili belgeler
+
+- Görev tanımı: `docs/tasks/kubra.md`
+- API sözleşmesi: `docs/architecture/API_CONTRACT.md`
+- Risk analizi (DREAD, Risk 5 ve Risk 6): `docs/dir/` altında hazırlanacak

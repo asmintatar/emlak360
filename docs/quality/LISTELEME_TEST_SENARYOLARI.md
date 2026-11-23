@@ -191,6 +191,22 @@ Not: Kullanılan tarayıcı paneli yaklaşık 215 px genişliğindeydi; bu, site
 | API-02 | Sayfalama veritabanında | Sorgu `skip`/`take` ile yapılır, tüm tablo belleğe çekilmez | ⏳ Bekliyor |
 | API-03 | Hata yanıt biçimi | 400/404 yanıtları `API_CONTRACT.md` ile uyumlu `{ message }` döner | ⏳ Bekliyor |
 | API-04 | Frontend–backend bağlantısı | `listingsService.js` fetch'e geçirildiğinde Bölüm 4 testleri aynı sonucu verir | ⏳ Bekliyor |
+| API-05 | Türkçe harf duyarsızlığı (veritabanı) | `city=istanbul` "İstanbul" ilanlarını, `search=İSTANBUL` "istanbul" geçen ilanları bulur (PostgreSQL harf karşılaştırması Türkçe İ/ı için farklı davranabilir) | ⏳ Bekliyor |
+
+### 6.1. Backend sorgu hazırlama testleri (otomatik, veritabanısız)
+
+Veritabanına bağlı olmayan kısım (istek doğrulama, `where`/`orderBy` üretimi, sayfa hesabı, ilan numarası doğrulama, yanıt alan listesi) Listing modeli beklenmeden yazılmış ve test edilmiştir.
+
+**Test dosyası:** `backend/src/listings/listingsQuery.test.js` (BE-01 … BE-31)
+**Çalıştırma** (`backend/` klasöründe, önce `npm ci`):
+
+```bash
+node --test src/listings/
+```
+
+**Tarih:** 24 Kasım 2026 — **Sonuç: 31/31 geçti.**
+
+Kapsanan başlıklar: varsayılan değerler, boş parametreler, sayı dönüşümü, geçersiz/negatif/ondalıklı/aşırı büyük sayılar, min > max, arama uzunluğu, bilinmeyen enum, tekrarlanan parametre, bilinmeyen sıralama ve sayfa, tanımsız parametrelerin yok sayılması, `status: APPROVED` koşulunun her zaman eklenmesi ve kullanıcı tarafından değiştirilememesi, çoklu filtre, kararlı sıralama, sayfalama sınırları, ilan numarası doğrulama, yanıtta gizli alan bulunmaması.
 
 ## 7. Görev dosyasındaki test listesiyle eşleştirme
 

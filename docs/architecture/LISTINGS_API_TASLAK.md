@@ -105,8 +105,10 @@ Hepsi isteğe bağlıdır ve birlikte kullanılabilir.
 | `roomCount` | metin | Tam eşleşme | `roomCount=3+1` |
 | `minPrice`, `maxPrice` | tam sayı | 0 veya daha büyük; `minPrice ≤ maxPrice` | `minPrice=1000000` |
 | `minArea`, `maxArea` | tam sayı | 0 veya daha büyük; `minArea ≤ maxArea` (`squareMeters` alanına uygulanır) | `maxArea=200` |
-| `sort` | enum | `newest` (varsayılan), `oldest`, `price_asc`, `price_desc` | `sort=price_asc` |
-| `page` | tam sayı | 1 veya daha büyük; varsayılan 1 | `page=2` |
+| `sort` | enum | `newest` (varsayılan), `oldest`, `price_asc`, `price_desc`; bilinmeyen değer hata vermez, `newest` kabul edilir | `sort=price_asc` |
+| `page` | tam sayı | 1 veya daha büyük; varsayılan 1; geçersiz değer hata vermez, 1 kabul edilir | `page=2` |
+
+Tanımlı olmayan parametreler (ör. `status`, `pageSize`) yok sayılır. Aynı parametre birden fazla gönderilirse (`?city=A&city=B`) istek 400 ile reddedilir.
 
 Sayfa boyutu **sunucuda sabittir (6)** ve istemciden alınmaz.
 
@@ -145,7 +147,7 @@ Sayfa boyutu **sunucuda sabittir (6)** ve istemciden alınmaz.
 
 | Kod | Durum | Örnek mesaj |
 |---|---|---|
-| 400 | Geçersiz parametre (sayı olmayan fiyat, negatif değer, min > max, bilinmeyen enum, 100 karakteri aşan arama) | `"Minimum fiyat, maksimum fiyat değerinden büyük olamaz."` |
+| 400 | Geçersiz parametre (sayı olmayan veya ondalıklı fiyat/m², negatif değer, min > max, bilinmeyen `listingType`/`propertyType`, 100 karakteri aşan arama, tekrarlanan parametre) | `"Minimum fiyat, maksimum fiyat değerinden büyük olamaz."` |
 | 500 | Sunucu / veritabanı hatası | `"Sunucu hatası."` |
 
 ---

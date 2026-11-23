@@ -261,3 +261,120 @@ Kübra, kendi yapay zekâ asistanıyla birlikte:
 9. Kendi görev dosyasına tamamlanan işlemleri, test sonuçlarını ve varsa bilinen eksikleri ekler.
 
 **Teslim koşulu:** Kullanıcılar yayınlanmış gayrimenkul ilanlarını görüntüleyebilmeli, arayabilmeli, filtreleyebilmeli, sıralayabilmeli ve seçtikleri ilanın detaylarını sorunsuz inceleyebilmelidir.
+
+---
+
+## 7. İlerleme Durumu
+
+**Son güncelleme:** 24 Kasım 2026
+**Branch:** `feature/listing-search` (henüz GitHub'a gönderilmedi)
+**İlgili Issue:** #12 (LIST-01)
+
+### Genel durum
+
+Yağız'ın `Listing` modeli henüz hazır olmadığı için çalışma, **diğer ekip üyelerine bağlı olmayan her şeyin önceden hazırlanması** şeklinde yürütülmüştür. Ön yüz örnek veriyle çalışmaktadır; backend kodu yazılmış ve veritabanı olmadan test edilmiştir. Model geldiğinde yapılacaklar Bölüm 8'de adım adım listelenmiştir.
+
+Bölüm 2'deki onay kutuları, işler gerçek veritabanıyla doğrulanana kadar **bilerek işaretlenmemiştir**. Güncel durum aşağıdaki tablodadır.
+
+| Başlık | Durum | Kanıt |
+|---|---|---|
+| A. İlan listeleme | Ön yüz hazır, örnek veriyle test edildi; backend rotası yazıldı, modele bağlanmayı bekliyor | LST-01…05, UI-01 ✅, RT-01…11 |
+| B. İlan arama | Ön yüz ve backend hazır; Türkçe harf davranışı gerçek veritabanında test edilecek (API-05) | LST-06…08, UI-03 ✅, BE-10, BE-19 |
+| C. İlan filtreleme | Ön yüz ve backend hazır; çoklu filtre ve temizleme çalışıyor | LST-09…14, UI-04 ✅, BE-04…13, BE-20…23 |
+| D. Sıralama ve sayfalama | Ön yüz ve backend hazır; backend'de kararlı sıralama ve veritabanında sayfalama | LST-15…16, UI-10 ◐, BE-24…28, RT-04 |
+| E. İlan detay sayfası | Ön yüz hazır (galeri, özellikler, 400/404 ekranları, Leyla alanı); backend rotası hazır | LST-17…20, RT-12…16; tarayıcı testleri bekliyor |
+| F. Kullanıcı deneyimi | Mobil uyumlu CSS, yükleniyor/hata/boş durumları, gereksiz istek azaltma hazır | Mobil testler (MOB) bekliyor |
+| Testler | Otomatik: ön yüz **34/34**, backend **47/47**; tarayıcı 1. tur: 5 geçti, 1 kısmen | `docs/quality/LISTELEME_TEST_SENARYOLARI.md` |
+| DİR analizi | Risk 5 (7,2 Yüksek) ve Risk 6 (6,8 Orta) değerlendirildi; backend önlemleri sonrası yeniden puanlanacak | `docs/dir/DREAD_LISTELEME_DETAY.md` |
+| Yağız ile veri yapısı | Model ve API önerisi hazır; Yağız'ın onayı bekleniyor | `docs/architecture/LISTINGS_API_TASLAK.md` |
+
+### Eklenen dosyalar
+
+| Dosya | Açıklama |
+|---|---|
+| `frontend/src/features/listings/mockListings.js` | 10 örnek ilan (8 onaylı, 1 bekleyen, 1 reddedilmiş) |
+| `frontend/src/features/listings/listingsService.js` | Veri servisi; `USE_MOCK_DATA` anahtarıyla örnek veri / gerçek backend |
+| `frontend/src/features/listings/listingFormat.js` | Türkçe etiketler, TL ve tarih biçimi |
+| `frontend/src/features/listings/ListingCard.jsx` | İlan kartı (Nurşen'in `.listing-card` stilleriyle) |
+| `frontend/src/features/listings/ListingsPage.jsx` | `/ilanlar` sayfası |
+| `frontend/src/features/listings/ListingDetailPage.jsx` | `/ilanlar/:id` sayfası |
+| `frontend/src/features/listings/listings.css` | Listeleme ve detay stilleri (`listings-` önekli) |
+| `frontend/src/features/listings/*.test.js` | Ön yüz testleri (34) |
+| `backend/src/listings/listingsQuery.js` | İstek doğrulama (Zod) ve Prisma sorgu hazırlama |
+| `backend/src/listings/listingsRouter.js` | `GET /api/listings`, `GET /api/listings/:id` |
+| `backend/src/listings/*.test.js` | Backend testleri (47) |
+| `docs/architecture/LISTINGS_API_TASLAK.md` | Listing modeli ve API sözleşmesi önerisi |
+| `docs/quality/LISTELEME_TEST_SENARYOLARI.md` | Test senaryoları ve sonuçları |
+| `docs/dir/DREAD_LISTELEME_DETAY.md` | DREAD risk analizi |
+
+**Başka ekip üyelerinin dosyalarında değişiklik yapılmamıştır** (`App.jsx`, `App.css`, `app.js`, `schema.prisma`, `package.json` dosyaları değiştirilmedi).
+
+### Testleri çalıştırma
+
+```bash
+cd frontend && node --test src/features/listings/
+cd backend && npm ci && node --test src/listings/
+```
+
+### Bilinen eksikler
+
+- Backend, `Listing` modeli olmadığı için gerçek veritabanıyla çalıştırılmadı.
+- Sayfalar `App.jsx` rotalarına kalıcı olarak bağlanmadı (Nurşen'in güncel çalışması develop'a katılınca yapılacak).
+- Detay sayfası ve mobil görünüm tarayıcıda test edilmedi.
+- İl/ilçe filtresi tam eşleşme ister; oda sayısı sabit listeden seçilir.
+- Test dosyaları Node.js yerleşik test aracıyla yazıldı; Nurşen'in kurduğu Vitest'e çevrilmesi gerekiyor (Bölüm 8.1).
+
+---
+
+## 8. Ekip Arkadaşlarına Bağlı Adımlar (Entegrasyon Kontrol Listesi)
+
+Her ekip üyesinin çalışması geldiğinde aşağıdaki adımlar **sırasıyla** uygulanır. Hepsi önceden hazırlandığı için adımlar kısadır.
+
+### 8.1. Nurşen'in güncel çalışması develop'a katılınca
+
+Nurşen'in son çalışması (`feature/frontend-pages`, 21 Kasım 2026) `App.jsx`'i yeniden düzenliyor, Vitest test aracını ve Vite proxy ayarını ekliyor.
+
+- [ ] GitHub'daki son durumu indir ve develop'u kendi branch'ine birleştir (`git fetch`, `git merge origin/develop`). Kendi dosyalarımız Nurşen'in dosyalarına dokunmadığı için çakışma beklenmez.
+- [ ] `frontend/` içinde `npm ci` çalıştır (Vitest ve test kütüphaneleri gelir).
+- [ ] Ön yüz test dosyalarını Vitest'e çevir: `node:test` yerine `vitest` içe aktarılır. `npm test` ile hepsinin geçtiğini doğrula.
+- [ ] `vite.config.js` içinde `/api` → `http://localhost:5000` proxy ayarının olduğunu kontrol et (gerçek backend bağlantısı için gerekli).
+- [ ] Nurşen'e haber vererek `App.jsx`'e iki import ve iki rota ekle: `/ilanlar` → `ListingsPage`, `/ilanlar/:id` → `ListingDetailPage`.
+- [ ] Tarayıcıda kalan testleri yap (UI-02, 05–11, 14–25; MOB-01…06) ve test belgesine işle.
+
+### 8.2. Yağız'ın `Listing` modeli gelince
+
+- [ ] Modeli `docs/architecture/LISTINGS_API_TASLAK.md` ile karşılaştır. Alan adları farklıysa şu yerleri güncelle:
+  - Backend: `backend/src/listings/listingsQuery.js` (`PUBLIC_LISTING_SELECT`, `buildListingsWhere`, `ORDER_BY`)
+  - Ön yüz: `listingFormat.js`, `ListingCard.jsx`, `ListingDetailPage.jsx`, `mockListings.js`
+  - İlgili testler
+- [ ] `backend/` içinde Yağız'ın migration'ını uygula: `npx prisma migrate dev`, `npx prisma generate`.
+- [ ] Prisma Studio ile test verisi ekle: onaylı ilanlar ve en az bir `PENDING`, bir `REJECTED` ilan (gizlilik testleri için).
+- [ ] Sözleşme kesinleşince `LISTINGS_API_TASLAK.md` içeriğini Pull Request ile `API_CONTRACT.md`'ye ekle, taslağı kaldır.
+
+### 8.3. Zemzem ile: rotaları `app.js`'e bağlama
+
+- [ ] Zemzem'e haber vererek `backend/src/app.js`'e iki satır ekle:
+  ```js
+  const { createListingsRouter } = require("./listings/listingsRouter");
+  app.use("/api/listings", createListingsRouter(prisma));
+  ```
+- [ ] `npm run dev` ile sunucuyu başlatıp `GET http://localhost:5000/api/listings` isteğinin yanıt verdiğini kontrol et.
+
+### 8.4. Backend gerçek veritabanıyla çalışınca
+
+- [ ] `frontend/src/features/listings/listingsService.js` içinde `USE_MOCK_DATA = false` yap.
+- [ ] Test belgesi Bölüm 6'daki API testlerini (API-01…05) ve LST-01…20 senaryolarını gerçek API üzerinden tekrarla; özellikle Türkçe harf aramasını (API-05) kontrol et.
+- [ ] Bölüm 4'teki arayüz testlerini gerçek veriyle tekrarla.
+- [ ] DREAD analizindeki iki riski, uygulanan backend önlemlerine göre yeniden puanla.
+
+### 8.5. Leyla'ya iletilecekler
+
+- [ ] Detay sayfasında favori ve iletişim bileşenleri için ayrılan alan: `ListingDetailPage.jsx` içinde `data-integration-slot="favorite-contact"` (açıklama yorumu kodda).
+- [ ] Kullanılabilecek bilgiler: `listing.id` (ilan), `listing.owner.id` (ilan sahibi).
+
+### 8.6. Teslim
+
+- [ ] Kendi branch'ini GitHub'a gönder (push).
+- [ ] Pull Request aç: yapılan değişiklikler, ilgili Issue (#12), test sonuçları, diğer ekip üyelerini etkileyen noktalar.
+- [ ] `docs/AI_REHBER.md` Bölüm 11'e, önceki kayıtları silmeden kendi geliştirme kaydını ekle.
+- [ ] Bölüm 2 ve 5'teki onay kutularını, doğrulanan işlere göre işaretle.

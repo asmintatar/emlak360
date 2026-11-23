@@ -208,6 +208,17 @@ node --test src/listings/
 
 Kapsanan başlıklar: varsayılan değerler, boş parametreler, sayı dönüşümü, geçersiz/negatif/ondalıklı/aşırı büyük sayılar, min > max, arama uzunluğu, bilinmeyen enum, tekrarlanan parametre, bilinmeyen sıralama ve sayfa, tanımsız parametrelerin yok sayılması, `status: APPROVED` koşulunun her zaman eklenmesi ve kullanıcı tarafından değiştirilememesi, çoklu filtre, kararlı sıralama, sayfalama sınırları, ilan numarası doğrulama, yanıtta gizli alan bulunmaması.
 
+### 6.2. Backend rota testleri (otomatik, sahte veritabanıyla)
+
+`GET /api/listings` ve `GET /api/listings/:id` rotaları, geçici bir portta başlatılan gerçek bir Express sunucusuna gerçek HTTP istekleri gönderilerek test edilmiştir. Veritabanı yerine, yapılan çağrıları kaydeden sahte bir `prisma` nesnesi kullanılmıştır (rota veritabanı bağlantısını dışarıdan aldığı için mümkündür).
+
+**Test dosyası:** `backend/src/listings/listingsRouter.test.js` (RT-01 … RT-16)
+**Tarih:** 24 Kasım 2026 — **Sonuç: 16/16 geçti** (6.1 ile birlikte 47/47).
+
+Kapsanan başlıklar: başarılı yanıt biçimi, veritabanına yalnızca `APPROVED` koşuluyla gidilmesi, sayım ile listelemenin aynı koşulu kullanması, `skip`/`take` ile veritabanında sayfalama, yanıtta iç bilgi (`skip`, `take`) bulunmaması, izinli alan listesi, sıralamanın iletilmesi, geçersiz parametrede 400 ve **veritabanına hiç gidilmemesi**, boş sonuç, veritabanı hatasında 500 ve iç ayrıntının sızdırılmaması, detayda 400/404/500.
+
+**Testin testi (mutasyon denemesi):** Kodun bir kopyasında detay sorgusundan `status: "APPROVED"` koşulu bilerek silinmiş, RT-13 testinin bu hatayı yakaladığı (46 geçti, 1 kaldı) doğrulanmıştır. Asıl kod değiştirilmemiştir.
+
 ## 7. Görev dosyasındaki test listesiyle eşleştirme
 
 `docs/tasks/kubra.md` Adım 7'de istenen senaryolar ve bu belgedeki karşılıkları:

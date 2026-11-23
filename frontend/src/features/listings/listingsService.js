@@ -1,7 +1,14 @@
-// İLAN VERİ SERVİSİ (GEÇİCİ: örnek veriyle çalışır)
-// Backend hazır olduğunda yalnızca bu dosyanın içi fetch() ile değişecek.
-// Sayfalar bu fonksiyonları çağırdığı için onların kodu değişmeyecek.
+// İLAN VERİ SERVİSİ
+// Sayfalar yalnızca fetchListings() ve fetchListingById() çağırır; verinin
+// örnek veriden mi gerçek backend'den mi geldiğini bilmez.
 import { mockListings } from './mockListings.js'
+
+// VERİ KAYNAĞI ANAHTARI:
+//   true  -> örnek veri (mockListings.js). Backend hazır olana kadar.
+//   false -> gerçek backend: GET /api/listings, GET /api/listings/:id
+//            (Vite proxy'si /api isteklerini http://localhost:5000'e yönlendirmelidir)
+// Backend ve Listing modeli hazır olunca yalnızca bu satır false yapılır.
+export const USE_MOCK_DATA = true
 
 export const PAGE_SIZE = 6
 
@@ -44,7 +51,10 @@ const SORTERS = {
   price_desc: (a, b) => b.price - a.price,
 }
 
-export async function fetchListings(params = {}) {
+// ===================== ÖRNEK VERİ KAYNAĞI =====================
+// Backend'deki davranışın aynısını taklit eder (backend/src/listings/).
+
+async function fetchListingsFromMock(params = {}) {
   await wait(300)
 
   // 1) Girdileri doğrula
@@ -93,7 +103,7 @@ export async function fetchListings(params = {}) {
   }
 }
 
-export async function fetchListingById(id) {
+async function fetchListingByIdFromMock(id) {
   await wait(200)
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {
@@ -105,4 +115,75 @@ export async function fetchListingById(id) {
     throw new ListingError('İlan bulunamadı veya yayında değil.', 404)
   }
   return { listing }
+}
+
+// ===================== GERÇEK BACKEND KAYNAĞI =====================
+// Sözleşme: docs/architecture/LISTINGS_API_TASLAK.md
+
+const API_BASE = '/api/listings'
+
+// Yalnızca dolu parametreleri sorgu metnine çevirir: { city: 'İzmir', page: '' } -> "?city=%C4%B0zmir"
+function toQueryString(params) {
+  const query = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      query.set(key, String(value).trim())
+    }
+  })
+  const text = query.toString()
+  return text ? `?${text}` : ''
+}
+
+// Üç tür hatayı ayırır; her durumda ekranda anlamlı bir mesaj gösterilebilsin:
+//   1) Sunucuya hiç ulaşılamadı (backend kapalı, bağlantı yok) -> status 0
+//   2) Sunucu hata döndü (400/404/500)                       -> backend'in mesajı
+//   3) Sunucu JSON olmayan / beklenmeyen bir yanıt döndü      -> genel mesaj
+async function requestJson(url) {
+  let response
+  try {
+    response = await fetch(url, { headers: { Accept: 'application/json' } })
+  } catch {
+    throw new ListingError('Sunucuya ulaşılamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.', 0)
+  }
+
+  let body = null
+  try {
+    body = await response.json()
+  } catch {
+    // Yanıt JSON değil; aşağıda genel mesaj kullanılır
+  }
+
+  if (!response.ok) {
+    throw new ListingError(body?.message || 'Sunucuda beklenmeyen bir hata oluştu.', response.status)
+  }
+  if (body === null) {
+    throw new ListingError('Sunucudan beklenmeyen bir yanıt alındı.', response.status)
+  }
+  return body
+}
+
+export async function fetchListingsFromApi(params = {}) {
+  const body = await requestJson(API_BASE + toQueryString(params))
+  if (!Array.isArray(body.listings) || !body.pagination) {
+    throw new ListingError('Sunucudan beklenmeyen bir yanıt alındı.', 500)
+  }
+  return body
+}
+
+export async function fetchListingByIdFromApi(id) {
+  const body = await requestJson(`${API_BASE}/${encodeURIComponent(id)}`)
+  if (!body.listing) {
+    throw new ListingError('Sunucudan beklenmeyen bir yanıt alındı.', 500)
+  }
+  return body
+}
+
+// ===================== SAYFALARIN KULLANDIĞI FONKSİYONLAR =====================
+
+export function fetchListings(params = {}) {
+  return USE_MOCK_DATA ? fetchListingsFromMock(params) : fetchListingsFromApi(params)
+}
+
+export function fetchListingById(id) {
+  return USE_MOCK_DATA ? fetchListingByIdFromMock(id) : fetchListingByIdFromApi(id)
 }

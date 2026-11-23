@@ -116,6 +116,27 @@ node --test src/features/listings/
 | LST-21 | Satılık fiyat biçimi | `7250000`, SALE | `7.250.000 TL` | ✅ Geçti |
 | LST-22 | Kiralık fiyat biçimi | `28000`, RENT | `28.000 TL / ay` | ✅ Geçti |
 
+### 3.8. Gerçek backend bağlantı kodu (sahte `fetch` ile)
+
+`listingsService.js` içindeki gerçek backend bağlantı kodu (`USE_MOCK_DATA = false` olduğunda kullanılır), backend çalışmadan, tarayıcının `fetch` fonksiyonu sahtesiyle değiştirilerek test edilmiştir.
+
+**Test dosyası:** `frontend/src/features/listings/listingsApi.test.js` — **Tarih:** 24 Kasım 2026 — **Sonuç: 12/12 geçti** (Bölüm 3 toplamı 34/34).
+
+| No | Senaryo | Beklenen sonuç | Sonuç |
+|---|---|---|---|
+| FA-01 | Parametresiz liste isteği | `/api/listings` adresine gider | ✅ Geçti |
+| FA-02 | Boş parametreler ve Türkçe karakter | Yalnızca dolu parametreler gönderilir; `İzmir` → `%C4%B0zmir` | ✅ Geçti |
+| FA-03 | Başarılı liste yanıtı | Yanıt olduğu gibi sayfaya iletilir | ✅ Geçti |
+| FA-04 | 400 yanıtı | Backend'in mesajı ve 400 kodu korunur | ✅ Geçti |
+| FA-05 | Sunucuya ulaşılamıyor | "Sunucuya ulaşılamadı..." mesajı, durum 0 | ✅ Geçti |
+| FA-06 | JSON olmayan hata yanıtı (502) | Genel hata mesajı, sayfa çökmez | ✅ Geçti |
+| FA-07 | Beklenmeyen biçimli başarılı yanıt | Reddedilir, genel mesaj | ✅ Geçti |
+| FA-08 | JSON olmayan başarılı yanıt | Reddedilir, genel mesaj | ✅ Geçti |
+| FA-09 | Detay isteği | `/api/listings/1` adresine gider, ilan döner | ✅ Geçti |
+| FA-10 | Numarada `/` gibi karakterler | Adres içinde kodlanır (`1%2F..%2F..%2Fadmin`); başka adrese istek gidemez | ✅ Geçti |
+| FA-11 | 404 yanıtı | Backend mesajı ve 404 kodu korunur (detay sayfası doğru hata ekranını seçer) | ✅ Geçti |
+| FA-12 | `listing` alanı olmayan yanıt | Reddedilir, genel mesaj | ✅ Geçti |
+
 ## 4. Arayüz testleri (tarayıcıda, manuel)
 
 **Durum:** `ListingsPage` ve `ListingDetailPage`, `App.jsx` içindeki rotalara henüz kalıcı olarak bağlanmamıştır. `App.jsx` Nurşen'in dosyası olduğu için kalıcı bağlantı onunla koordine edilerek yapılacaktır.

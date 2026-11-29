@@ -666,7 +666,7 @@ Diğer ekip üyelerinin dikkat etmesi gerekenler:
 **Branch:** feature/listing-management  
 **Durum:** Geliştirme tamamlandı, temel manuel testler başarılı. Son güvenlik ve entegrasyon kontrolleri devam ediyor.  
 **İlgili Issue:** Bağlantı eklenecek.  
-**İlgili Pull Request:** Henüz oluşturulmadı.
+**Pull Request:** https://github.com/zemzemertkn/emlak360/pull/15
 
 #### Yapılan çalışmalar
 

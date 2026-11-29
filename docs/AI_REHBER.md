@@ -660,6 +660,145 @@ Bilinen eksikler:
 Diğer ekip üyelerinin dikkat etmesi gerekenler:
 - ...
 ÖNEMLİ: Bu şablon yeni kayıt eklemek içindir. Mevcut kayıtların silinmesi veya üzerine yazılması için kullanılmamalıdır.
+### Yağız Demirci — İlan Oluşturma ve Yönetimi
+
+**Tarih:** 29 Kasım 2026  
+**Branch:** feature/listing-management  
+**Durum:** Geliştirme tamamlandı, temel manuel testler başarılı. Son güvenlik ve entegrasyon kontrolleri devam ediyor.  
+**İlgili Issue:** Bağlantı eklenecek.  
+**İlgili Pull Request:** Henüz oluşturulmadı.
+
+#### Yapılan çalışmalar
+
+- Prisma üzerinde Listing ve ListingImage modelleri oluşturuldu.
+- İlanlar mevcut User modeliyle ilişkilendirildi.
+- İlan oluşturma, düzenleme, silme ve kişisel ilan listeleme işlemleri geliştirildi.
+- Mevcut requireAuth ve oturum altyapısı kullanıldı.
+- İlan sahipliği ve Zod veri doğrulama kontrolleri uygulandı.
+- İlan Ver, İlanlarım ve İlan Düzenle sayfaları geliştirildi.
+- Ortak frontend tasarımına uygun, duyarlı arayüz oluşturuldu.
+- Görsel yükleme, ön izleme, görüntüleme ve silme özellikleri eklendi.
+- Başarı, hata, yüklenme ve boş liste durumları için kullanıcı bildirimleri oluşturuldu.
+- İlan silme işlemlerinde kullanıcı onayı eklendi.
+- DİR/DREAD risk analizi ve API dokümantasyonu hazırlandı.
+
+#### Eklenen veya değiştirilen dosyalar
+
+- backend/prisma/schema.prisma
+- backend/prisma/migrations/20261128195842_add_listing/migration.sql
+- backend/prisma/migrations/20261129095702_add_listing_images/migration.sql
+- backend/src/app.js
+- backend/package.json
+- backend/package-lock.json
+- backend/.gitignore
+- frontend/src/App.jsx
+- frontend/src/pages/ListingManagement.jsx
+- frontend/src/pages/ListingManagement.css
+- docs/dir/yagiz.md
+- docs/architecture/API_CONTRACT.md
+- docs/AI_REHBER.md
+
+#### API veya veritabanı değişiklikleri
+
+Eklenen endpoint'ler:
+
+- POST /api/listings
+- PATCH /api/listings/:id
+- DELETE /api/listings/:id
+- GET /api/users/me/listings
+- POST /api/listings/:id/images
+- DELETE /api/listings/:id/images/:imageId
+
+Listing ve ListingImage modellerinde Int türünde otomatik artan ID yapısı kullanıldı. İlan sahibi userId üzerinden User modeliyle ilişkilendirildi.
+
+ListingStatus enum değerleri PENDING, APPROVED ve REJECTED olarak tanımlandı.
+
+İlan fiyatı Decimal(15,2), metrekare bilgisi Float olarak saklanmaktadır.
+
+Görsel kayıtları ListingImage modeli üzerinden ilgili ilana bağlanmaktadır. Dosyalar geliştirme ortamında yerel uploads klasöründe saklanmaktadır.
+
+Prisma migration işlemleri yerel PostgreSQL veritabanında başarıyla gerçekleştirildi.
+
+#### Yapılan testler ve sonuçları
+
+Yerel backend ve frontend ortamında gerçekleştirilen manuel testler:
+
+- Oturumsuz ilan oluşturma: Başarılı, istek reddedildi.
+- Geçerli ilan oluşturma: Başarılı.
+- Geçersiz ilan bilgilerinin reddedilmesi: Başarılı.
+- Kendi ilanını düzenleme: Başarılı.
+- Başka kullanıcıya ait ilanı düzenleme: Başarılı, istek reddedildi.
+- Kendi ilanını silme: Başarılı.
+- Başka kullanıcıya ait ilanı silme: Başarılı, istek reddedildi.
+- Kullanıcının yalnızca kendi ilanlarını görüntülemesi: Başarılı.
+- Geçersiz ilan ID kontrolü: Başarılı.
+- Frontend ilan oluşturma, düzenleme ve silme: Başarılı.
+- Görsel yükleme ve görüntüleme: Başarılı.
+- Görsel silme: Başarılı.
+
+#### DİR risk değerlendirmeleri
+
+Risk analizi docs/dir/yagiz.md dosyasında belgelenmiştir.
+
+- Yetkisiz ilan değiştirme veya silme: 8.2 — Yüksek
+- Sahte veya geçersiz ilan bilgileri: 8.4 — Yüksek
+- Güvensiz görsel yükleme: 7.6 — Yüksek
+- Kullanıcıya ait olmayan ilanların gösterilmesi: 7.2 — Yüksek
+- İlişkili görsel dosyalarının sistemde kalması: 5.6 — Orta
+
+Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği kontrolleri uygulanmıştır.
+
+#### Bilinen eksikler
+
+- Çoklu görsel yükleme, geçersiz dosya ve yetkisiz görsel işlemleri için ek testler yapılacaktır.
+- İlan silindiğinde fiziksel görsellerin temizlenmesi ayrıca doğrulanacaktır.
+- Otomatik regresyon testleri ve son üretim derlemesi kontrolleri tamamlanacaktır.
+- Üretim ortamındaki görsel depolama ve erişim politikası ekip ile kesinleştirilecektir.
+- Görsel erişim adreslerinin farklı çalışma ortamlarına uyumu kontrol edilecektir.
+- npm audit sonucunda Prisma bağımlılıklarında dört yüksek seviyeli güvenlik açığı tespit edilmiştir. Ana sürüm değişikliği gerektirdiği için güncelleme ekip koordinasyonuna bırakılmıştır.
+- Develop dalına entegrasyon ve Pull Request incelemesi henüz gerçekleştirilmemiştir.
+
+#### Diğer ekip üyelerinin dikkat etmesi gerekenler
+
+- Kübra: Genel ilan listeleme, filtreleme ve detay işlemlerinde Listing modeli ve images ilişkisi kullanılabilir.
+- Leyla: Favori ve iletişim işlemlerinde Listing.id ve Listing.userId alanları kullanılabilir. İlan silme davranışı ilişkili modellerle birlikte değerlendirilmelidir.
+- Asmin: Yönetici onay işlemlerinde ListingStatus enum değerleri kullanılabilir. İlan güncellemelerinde yeniden PENDING durumuna geçilmesi ekip ile kesinleştirilmelidir.
+- Nurşen: İlan yönetimi ekranları mevcut ortak frontend ve oturum altyapısına bağlanmıştır.
+- Zemzem: Mevcut kullanıcı ve oturum sistemi korunmuştur. Yeni bir kimlik doğrulama sistemi oluşturulmamıştır.
+
+İlan türleri, görsel depolama yöntemi ve yönetici onay süreciyle ilgili kararlar ekip entegrasyonu sırasında kesinleştirilecektir.
+
+#### Son Doğrulama Sonuçları
+
+- İlan oluşturma, düzenleme ve silme işlemleri doğrulandı.
+- Çoklu ve aşamalı fotoğraf yükleme işlemleri tamamlandı.
+- Fotoğraf kaldırma ve fiziksel dosya temizleme işlemleri doğrulandı.
+- Görsel erişimi Vite proxy üzerinden yapılandırıldı.
+- Prisma şema doğrulaması başarılı.
+- Frontend lint: 0 hata, 0 uyarı.
+- Production build başarılı.
+- Mevcut otomatik frontend testleri: 13/13 başarılı.
+
+#### Son Doğrulama Sonuçları
+
+- İlan oluşturma, düzenleme ve silme işlemleri doğrulandı.
+- Çoklu ve aşamalı fotoğraf yükleme işlemleri tamamlandı.
+- Fotoğraf kaldırma ve fiziksel dosya temizleme işlemleri doğrulandı.
+- Görsel erişimi Vite proxy üzerinden yapılandırıldı.
+- Prisma şema doğrulaması başarılı.
+- Frontend lint: 0 hata, 0 uyarı.
+- Production build başarılı.
+- Mevcut otomatik frontend testleri: 13/13 başarılı.
+
+#### Kalan Kontroller
+
+- Backend görsel güvenlik testleri.
+- İlan modülüne özel otomatik testler.
+- Canlı ortamda görsel depolama ve erişim politikasının belirlenmesi.
+- Prisma bağımlılıklarına ilişkin güvenlik uyarılarının ekipçe değerlendirilmesi.
+
+
+---
 12. YAPAY ZEKÂ ASİSTANLARI İÇİN ZORUNLU TALİMATLAR
 Bu belge, Emlak360 üzerinde çalışan bütün ekip üyelerinin yapay zekâ asistanları tarafından ortak bağlam olarak kullanılacaktır.
 Geliştirmeye başlamadan önce

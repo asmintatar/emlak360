@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminPanel from './pages/AdminPanel'
+import FavoritesPage from './pages/FavoritesPage'
 import { AuthProvider } from './auth'
 import { useAuth } from './useAuth'
 import { requestApi } from './api'
@@ -474,8 +475,8 @@ export default function App() {
           <Route path="/profil" element={<ProfilePage />} />
           <Route path="/ilanlar" element={<PlaceholderPage title="İlanlar" />} />
           <Route path="/ilan-ver" element={<PlaceholderPage title="İlan Ver" />} />
-          <Route path="/favoriler" element={<PlaceholderPage title="Favoriler" />} />
-          <Route path="/admin" element={<AdminPanel />} />
+<Route path="/favoriler" element={<FavoritesPage />} />          
+<Route path="/admin" element={<AdminPanel />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />

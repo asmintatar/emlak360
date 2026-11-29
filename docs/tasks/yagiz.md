@@ -248,7 +248,7 @@ Yağız, kendi yapay zekâ asistanıyla birlikte:
 - Branch: feature/listing-management
 - Hedef branch: develop
 - Issue: Bağlantı eklenecek.
-- Pull Request: Henüz oluşturulmadı.
+- - Pull Request: https://github.com/zemzemertkn/emlak360/pull/15
 
 ### Kalan Kontroller
 

@@ -6,3 +6,5 @@ coverage/
 
 /src/generated/prisma
 cookies.txt
+
+/uploads/

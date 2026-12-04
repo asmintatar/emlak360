@@ -232,3 +232,26 @@ Yağız, kendi yapay zekâ asistanıyla birlikte:
 8. Kübra ve Leyla'ya ilan modelinin son hâlini ve entegrasyon için gerekli bilgileri iletir.
 
 **Teslim koşulu:** Kullanıcılar kendi ilanlarını güvenli şekilde oluşturabilmeli, düzenleyebilmeli ve silebilmelidir. İlan verileri, diğer modüllerin kullanabileceği tutarlı bir yapıda saklanmalıdır.
+
+## Teslim Durumu – 29.11.2026
+
+- İlan oluşturma, düzenleme, silme ve kişisel ilan listeleme tamamlandı.
+- Çoklu fotoğraf yükleme ve fotoğraf yönetimi tamamlandı.
+- Kullanıcı yetkilendirme ve ilan sahipliği kontrolleri uygulandı.
+- DREAD risk analizi ve API dokümantasyonu hazırlandı.
+- AI_REHBER.md güncellendi.
+- Lint ve production build başarılı.
+- Mevcut otomatik frontend testleri: 13/13 başarılı.
+
+### Teslim Bilgileri
+
+- Branch: feature/listing-management
+- Hedef branch: develop
+- Issue: Bağlantı eklenecek.
+- - Pull Request: https://github.com/zemzemertkn/emlak360/pull/15
+
+### Kalan Kontroller
+
+- Backend görsel güvenlik testleri.
+- İlan modülüne özel otomatik testler.
+- Canlı ortam depolama politikası ve ekip entegrasyonu.

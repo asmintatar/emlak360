@@ -1,0 +1,71 @@
+
+.moderation-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+    .moderation-toolbar select {
+        padding: 10px 15px;
+        border: 1px solid #dce6e5;
+        border-radius: 9px;
+        background: white;
+        color: #193640;
+    }
+
+.moderation-item {
+    padding: 22px;
+    margin-top: 15px;
+    border: 1px solid #e1e9e8;
+    border-radius: 12px;
+    background: #fafcfb;
+}
+
+    .moderation-item h3 {
+        color: #193640;
+        margin-bottom: 12px;
+    }
+
+    .moderation-item p {
+        margin: 8px 0;
+        color: #53676c;
+    }
+
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+    .moderation-actions button {
+        padding: 10px 22px;
+        border: 0;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+.moderation-approve {
+    background: #278078;
+}
+
+.moderation-reject {
+    background: #c44444;
+}
+
+.moderation-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.moderation-error {
+    color: #b42318;
+}
+
+.moderation-success {
+    color: #247c75;
+}

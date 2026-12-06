@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import './AdminPanel.css'
 import { ShieldCheck, Users, Building2 } from 'lucide-react'
+import AdminListingModeration from './AdminListingModeration'
 
 import { useAuth } from '../useAuth'
 
@@ -167,10 +168,7 @@ const filteredUsers = users.filter((item) => {
 </section>
 
 
-            <section className="admin-card">
-        <h2><Building2 size={22} /> İlan Denetimi</h2>
-        <p>İlan denetimi, ilan modülü hazır olduğunda eklenecek.</p>
-      </section>
+           <AdminListingModeration />
     </main>
   )
 }

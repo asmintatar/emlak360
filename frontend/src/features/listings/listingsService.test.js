@@ -1,12 +1,17 @@
 // İLAN SERVİSİ OTOMATİK TESTLERİ
-// Node.js'in yerleşik test aracı kullanılır; ek paket gerekmez.
-// Çalıştırmak için frontend/ klasöründe:
-//   node --test src/features/listings/
+// Ekibin test aracı Vitest ile çalışır. frontend/ klasöründe:
+//   npm test
 // Test numaraları docs/quality/LISTELEME_TEST_SENARYOLARI.md ile aynıdır.
-import { describe, test } from 'node:test'
+import { describe, test } from 'vitest'
 import assert from 'node:assert/strict'
-import { ListingError, PAGE_SIZE, fetchListingById, fetchListings } from './listingsService.js'
-import { formatPrice } from './listingFormat.js'
+// Sahte veri kaynağı doğrudan test edilir (USE_MOCK_DATA değerinden bağımsız)
+import {
+  ListingError,
+  PAGE_SIZE,
+  fetchListingByIdFromMock as fetchListingById,
+  fetchListingsFromMock as fetchListings,
+} from './listingsService.js'
+import { firstImageUrl, formatArea, formatPrice } from './listingFormat.js'
 import { mockListings } from './mockListings.js'
 
 // Bir isteğin belirli bir durum koduyla reddedildiğini doğrular
@@ -137,5 +142,24 @@ describe('Biçimlendirme', () => {
 
   test('LST-22 kiralık fiyat biçimi', () => {
     assert.equal(formatPrice(28000, 'RENT'), '28.000 TL / ay')
+  })
+
+  test('LST-23 kuruşlu ve metin olarak gelen fiyat (Decimal)', () => {
+    assert.equal(formatPrice('7250000.00', 'SALE'), '7.250.000 TL')
+    assert.equal(formatPrice(1500.5, 'SALE'), '1.500,5 TL')
+    assert.equal(formatPrice('abc', 'SALE'), 'Fiyat belirtilmemiş')
+    assert.equal(formatPrice(null, 'SALE'), 'Fiyat belirtilmemiş')
+  })
+
+  test('LST-24 metrekare biçimi (Float)', () => {
+    assert.equal(formatArea(155), '155 m²')
+    assert.equal(formatArea(120.5), '120,5 m²')
+    assert.equal(formatArea(undefined), '-')
+  })
+
+  test('LST-25 ilk görsel adresi (ListingImage ilişkisi)', () => {
+    assert.equal(firstImageUrl({ images: [{ id: 3, url: '/uploads/listings/a.jpg' }] }), '/uploads/listings/a.jpg')
+    assert.equal(firstImageUrl({ images: [] }), null)
+    assert.equal(firstImageUrl({}), null)
   })
 })

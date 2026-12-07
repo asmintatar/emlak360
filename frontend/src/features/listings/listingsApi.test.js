@@ -1,10 +1,10 @@
 // GERÇEK BACKEND BAĞLANTISI TESTLERİ (sahte fetch ile)
 // Backend çalışmadan, tarayıcının fetch fonksiyonu sahtesiyle değiştirilerek
 // listingsService.js'in sunucu yanıtlarını doğru işlediği test edilir.
-// Çalıştırmak için frontend/ klasöründe:
-//   node --test src/features/listings/
+// Ekibin test aracı Vitest ile çalışır. frontend/ klasöründe:
+//   npm test
 // Test numaraları docs/quality/LISTELEME_TEST_SENARYOLARI.md ile aynıdır.
-import { afterEach, describe, test } from 'node:test'
+import { afterEach, describe, test } from 'vitest'
 import assert from 'node:assert/strict'
 import { ListingError, fetchListingByIdFromApi, fetchListingsFromApi } from './listingsService.js'
 

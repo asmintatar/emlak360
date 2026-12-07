@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
 const {
   PAGE_SIZE,
   PUBLIC_LISTING_SELECT,
+  toPublicListing,
   parseListingsQuery,
   buildListingsWhere,
   buildListingsOrderBy,
@@ -52,13 +53,23 @@ describe("İstek doğrulama", () => {
 
   test("BE-04 harf içeren fiyat reddedilir", () => rejects({ minPrice: "abc" }, "geçerli bir sayı"));
   test("BE-05 negatif fiyat reddedilir", () => rejects({ maxPrice: "-5" }, "negatif"));
-  test("BE-06 ondalıklı metrekare reddedilir", () => rejects({ minArea: "10.5" }, "tam sayı"));
-  test("BE-07 aşırı büyük sayı reddedilir (veritabanı taşması)", () => rejects({ maxPrice: "99999999999" }, "çok büyük"));
+  test("BE-06 ondalıklı fiyat ve metrekare kabul edilir (modelde Decimal/Float)", () => {
+    const result = parseListingsQuery({ minPrice: "1500000.50", minArea: "10.5" });
+    assert.equal(result.ok, true);
+    assert.equal(result.data.minPrice, 1500000.5);
+    assert.equal(result.data.minArea, 10.5);
+  });
+  test("BE-07 aşırı büyük sayı reddedilir (Decimal(15,2) taşması)", () => rejects({ maxPrice: "99999999999999" }, "çok büyük"));
   test("BE-08 minimum fiyat > maksimum fiyat reddedilir", () => rejects({ minPrice: "5", maxPrice: "1" }, "Minimum fiyat"));
   test("BE-09 minimum m² > maksimum m² reddedilir", () => rejects({ minArea: "300", maxArea: "100" }, "Minimum metrekare"));
   test("BE-10 100 karakterden uzun arama reddedilir", () => rejects({ search: "a".repeat(101) }, "100 karakter"));
   test("BE-11 bilinmeyen ilan tipi reddedilir", () => rejects({ listingType: "GIFT" }, "İlan tipi"));
   test("BE-12 bilinmeyen gayrimenkul türü reddedilir", () => rejects({ propertyType: "CASTLE" }, "Gayrimenkul"));
+  test("BE-12b ilan formundaki türler kabul edilir", () => {
+    for (const propertyType of ["APARTMENT", "VILLA", "LAND", "OFFICE"]) {
+      assert.equal(parseListingsQuery({ propertyType }).ok, true, propertyType);
+    }
+  });
   test("BE-13 aynı parametre iki kez gönderilirse reddedilir", () => rejects({ city: ["İzmir", "Ankara"] }));
 
   test("BE-14 bilinmeyen sıralama varsayılana döner", () => {
@@ -104,7 +115,7 @@ describe("Sorgu koşulu (where)", () => {
   test("BE-21 fiyat aralığı ve tek taraflı metrekare", () => {
     const where = whereFor({ minPrice: "1000000", maxPrice: "5000000", minArea: "100" });
     assert.deepEqual(where.price, { gte: 1000000, lte: 5000000 });
-    assert.deepEqual(where.squareMeters, { gte: 100 });
+    assert.deepEqual(where.area, { gte: 100 });
   });
 
   test("BE-22 sıfır geçerli bir sınırdır (yok sayılmaz)", () => {
@@ -112,11 +123,11 @@ describe("Sorgu koşulu (where)", () => {
   });
 
   test("BE-23 çoklu filtre birlikte uygulanır", () => {
-    assert.deepEqual(whereFor({ city: "İzmir", listingType: "RENT", propertyType: "COMMERCIAL", roomCount: "2+1" }), {
+    assert.deepEqual(whereFor({ city: "İzmir", listingType: "RENT", propertyType: "OFFICE", roomCount: "2+1" }), {
       status: "APPROVED",
       city: { equals: "İzmir", mode: "insensitive" },
       listingType: "RENT",
-      propertyType: "COMMERCIAL",
+      propertyType: "OFFICE",
       roomCount: "2+1",
     });
   });
@@ -166,9 +177,17 @@ describe("İlan numarası", () => {
 
 describe("Gizlilik", () => {
   test("BE-31 yanıt alanlarında gizli bilgi yok", () => {
-    for (const field of ["status", "userId", "updatedAt"]) {
+    for (const field of ["status", "userId", "updatedAt", "address"]) {
       assert.equal(PUBLIC_LISTING_SELECT[field], undefined, field);
     }
-    assert.deepEqual(PUBLIC_LISTING_SELECT.owner, { select: { id: true, name: true } });
+    assert.deepEqual(PUBLIC_LISTING_SELECT.user, { select: { id: true, name: true } });
+    assert.deepEqual(PUBLIC_LISTING_SELECT.images.select, { id: true, url: true });
+  });
+
+  test("BE-32 Decimal fiyat sayıya çevrilir, diğer alanlar korunur", () => {
+    // Prisma Decimal nesnesi gibi davranan sahte değer (toString ile metin verir)
+    const decimalLike = { toString: () => "7250000.5", valueOf: () => "7250000.5" };
+    assert.deepEqual(toPublicListing({ id: 1, price: decimalLike }), { id: 1, price: 7250000.5 });
+    assert.deepEqual(toPublicListing({ id: 2, price: "28000" }), { id: 2, price: 28000 });
   });
 });

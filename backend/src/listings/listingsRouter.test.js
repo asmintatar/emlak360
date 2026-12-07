@@ -9,19 +9,24 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const { createListingsRouter } = require("./listingsRouter");
 
-const sampleListing = {
+// Veritabanından gelen hâl: Prisma Decimal fiyatı JSON'da metin olurdu
+const dbListing = {
   id: 1,
   title: "Deniz Manzaralı Modern Daire",
-  price: 7250000,
-  owner: { id: 2, name: "Ayşe Yılmaz" },
+  price: "7250000",
+  area: 155,
+  user: { id: 2, name: "Ayşe Yılmaz" },
+  images: [{ id: 1, url: "/uploads/listings/a.jpg" }],
 };
+// API'nin döndürmesi beklenen hâl: fiyat sayı
+const sampleListing = { ...dbListing, price: 7250000 };
 
 // Sahte veritabanı: her testte davranışı değiştirilebilir, çağrıları kaydeder
 const fakeDb = {
   calls: [],
   total: 8,
-  rows: [sampleListing],
-  detail: sampleListing,
+  rows: [dbListing],
+  detail: dbListing,
   fail: false,
 };
 
@@ -59,7 +64,7 @@ before(async () => {
 after(() => server.close());
 
 beforeEach(() => {
-  Object.assign(fakeDb, { calls: [], total: 8, rows: [sampleListing], detail: sampleListing, fail: false });
+  Object.assign(fakeDb, { calls: [], total: 8, rows: [dbListing], detail: dbListing, fail: false });
 });
 
 // Testlerde 500 hatasının konsola yazdığı beklenen mesajı gizler
@@ -116,7 +121,13 @@ describe("GET /api/listings", () => {
     const { select } = callArgs("findMany");
     assert.equal(select.status, undefined);
     assert.equal(select.userId, undefined);
-    assert.deepEqual(select.owner, { select: { id: true, name: true } });
+    assert.deepEqual(select.user, { select: { id: true, name: true } });
+    assert.equal(select.address, undefined);
+  });
+
+  test("RT-06b fiyat yanıtta sayı olarak döner (Decimal → number)", async () => {
+    const { body } = await get("");
+    assert.equal(typeof body.listings[0].price, "number");
   });
 
   test("RT-07 sıralama veritabanına iletilir", async () => {

@@ -6,7 +6,7 @@
 | **Sorumlu** | Kübra |
 | **İlgili Issue** | #12 (LIST-01) |
 | **Değerlendirme tarihi** | 24 Kasım 2026 |
-| **Değerlendirilen sürüm** | `feature/listing-search`, commit `76c4d2f` |
+| **Değerlendirilen sürüm** | `feature/listing-search` (ilk değerlendirme `76c4d2f`; 8 Aralık 2026'da develop birleştirildikten sonra güncellendi) |
 | **Yöntem** | `docs/AI_REHBER.md` Bölüm 9 (DREAD, 0–10 puan, ortalama = DİR skoru) |
 
 Bu belge, `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 5** ve **Risk 6**'yı değerlendirir. (`docs/tasks/kubra.md` içinde bu riskler "Risk 1" ve "Risk 2" olarak geçer.)
@@ -15,8 +15,8 @@ Bu belge, `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 5** ve **Risk 6**'yı değ
 
 | No | Risk | D | R | E | A | D | DİR skoru | Seviye | Durum |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
-| 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | Açık — frontend önlemleri alındı, backend önlemleri bekliyor |
-| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | Açık — frontend önlemleri alındı, backend önlemleri bekliyor |
+| 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | Açık — frontend ve backend önlemleri kodlandı ve test edildi; API `app.js`'e bağlanıp gerçek veriyle test edilince yeniden puanlanacak |
+| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | Açık — frontend ve backend önlemleri kodlandı ve test edildi; API `app.js`'e bağlanıp gerçek veriyle test edilince yeniden puanlanacak |
 
 **Puanlama yaklaşımı:** Puanlar riskin **önlem alınmamış hâli** için verilmiştir (doğal risk). Alınan önlemlerin etkisi her riskin sonundaki "Kalan risk" bölümünde ayrıca değerlendirilmiştir. Eşikler rehberdeki proje içi ölçeğe göredir (0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek).
 
@@ -137,6 +137,24 @@ Frontend önlemleri sayesinde **E** (geçersiz girdiler artık reddediliyor) ve 
 - **Görselsiz ilan görünümü** örnek veriyle test edilemiyor (görselsiz tek ilan reddedilmiş durumda). Gerçek veride doğrulanacaktır.
 
 ---
+
+## 8 Aralık 2026 güncellemesi
+
+Yağız'ın `Listing` modeli develop'a katıldı ve listeleme API'si bu modele uyarlandı. "Önerilen önlemler (backend)" tablolarındaki şu maddeler **kodlandı ve otomatik testlerle doğrulandı** (gerçek veritabanıyla henüz çalıştırılmadı):
+
+| Önlem | Kanıt |
+|---|---|
+| Sorgu parametrelerinin Zod ile doğrulanması | BE-01…16 |
+| `status: 'APPROVED'` koşulunun Prisma `where` içinde zorunlu olması | BE-17, BE-18, RT-02, RT-13 |
+| Veritabanında sayfalama (`skip`/`take`), sunucuda sabit sayfa boyutu | RT-04, BE-16 |
+| Sıralamanın beyaz listeyle `orderBy`'a çevrilmesi | BE-14, BE-24, RT-07 |
+| Yanıtta yalnızca izinli alanlar (`select`); ilan sahibinden yalnızca `id` ve `name`; açık adres dönmez | BE-31, RT-06 |
+| Onaysız ilanda 404 | RT-15 |
+| İlan numarasının doğrulanması | BE-29, BE-30, RT-14 |
+
+**Model kaynaklı yeni gözlemler (Risk 5 ile ilişkili):**
+- `price` alanı `Decimal` olduğu için JSON'da metin olarak döner. Dönüştürülmeseydi ön yüzde fiyat yerine "Fiyat belirtilmemiş" görünecekti (Risk 6). API fiyatı sayıya çevirir (BE-32, RT-06b); ön yüz de metin fiyatı işleyebilir (LST-23).
+- `propertyType` ve `listingType` modelde serbest metindir. Form dışı bir değerle kaydedilen ilan filtrelerle bulunamaz (Risk 5: eksik ilan gösterimi). Değerlerin sınırlandırılması Yağız'a önerildi.
 
 ## Takip
 

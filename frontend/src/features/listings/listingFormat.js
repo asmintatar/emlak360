@@ -8,11 +8,12 @@ export const LISTING_TYPE_LABELS = {
   RENT: 'Kiralık',
 }
 
+// Değerler Yağız'ın ilan formuyla aynıdır (src/pages/ListingManagement.jsx)
 export const PROPERTY_TYPE_LABELS = {
   APARTMENT: 'Daire',
-  HOUSE: 'Müstakil Ev / Villa',
+  VILLA: 'Villa',
   LAND: 'Arsa',
-  COMMERCIAL: 'İşyeri',
+  OFFICE: 'İş yeri',
 }
 
 // Oda sayısı filtresi seçenekleri (servis birebir eşleşme yapar)
@@ -25,12 +26,16 @@ export const SORT_OPTIONS = [
   { value: 'price_desc', label: 'Fiyat: yüksekten düşüğe' },
 ]
 
-const priceFormatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
+// Fiyat modelde kuruşlu (Decimal) tutulur; kuruş varsa gösterilir
+const priceFormatter = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+const areaFormatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 })
 
-// 7250000 -> "7.250.000 TL"; kiralıkta "28.000 TL / ay"
+// 7250000 -> "7.250.000 TL"; kiralıkta "28.000 TL / ay".
+// Metin gelirse ("7250000.00") de sayıya çevrilir (savunma amaçlı; backend sayı döndürür).
 export function formatPrice(price, listingType) {
-  if (!Number.isFinite(price)) return 'Fiyat belirtilmemiş'
-  const text = `${priceFormatter.format(price)} TL`
+  const value = typeof price === 'string' && price.trim() !== '' ? Number(price) : price
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 'Fiyat belirtilmemiş'
+  const text = `${priceFormatter.format(value)} TL`
   return listingType === 'RENT' ? `${text} / ay` : text
 }
 
@@ -40,6 +45,16 @@ const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 
 export function formatDate(value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? '-' : dateFormatter.format(date)
+}
+
+// 155 -> "155 m²", 120.5 -> "120,5 m²"
+export function formatArea(area) {
+  return typeof area === 'number' && Number.isFinite(area) ? `${areaFormatter.format(area)} m²` : '-'
+}
+
+// İlk görselin adresi; görsel yoksa null
+export function firstImageUrl(listing) {
+  return listing.images?.[0]?.url ?? null
 }
 
 export function formatLocation(listing) {

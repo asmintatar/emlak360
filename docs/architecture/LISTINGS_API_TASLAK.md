@@ -1,95 +1,35 @@
-# İlan Modeli ve Listeleme API'si — Öneri Taslağı
+# Genel İlan Listeleme ve Detay API'si
 
 | | |
 |---|---|
-| **Durum** | **TASLAK**: Yağız ile birlikte kesinleştirilecek |
+| **Durum** | Kod hazır ve test edildi; `app.js`'e bağlanmayı bekliyor (bkz. Bölüm 5) |
 | **Hazırlayan** | Kübra (İlan Listeleme, Arama ve Detay) |
-| **İlgili kişiler** | Yağız (Listing modeli), Leyla (favori/iletişim), Asmin (ilan onayı), Zemzem (backend standartları) |
+| **Veri modeli** | Yağız'ın `Listing` ve `ListingImage` modelleri (`backend/prisma/schema.prisma`) |
+| **Kod** | `backend/src/listings/listingsQuery.js`, `backend/src/listings/listingsRouter.js` |
 | **İlgili Issue** | #12 (LIST-01) |
-| **Tarih** | 24 Kasım 2026 |
+| **Son güncelleme** | 8 Aralık 2026 |
 
-## Bu belge neden var?
+## Tarihçe
 
-`docs/architecture/API_CONTRACT.md` şöyle der: *"İlanlar: Yağız/Kübra birlikte veri modeli ve alan adlarını kararlaştırsın."*
+24 Kasım 2026'da bu belge, `Listing` modeli için bir **öneri taslağı** olarak hazırlanmıştı. Yağız'ın modeli develop'a katıldıktan sonra (PR #15) listeleme API'si **onun modeline uyarlandı**. Öneriden farklı olan noktalar ve uyarlama:
 
-Bu belge o konuşmanın **başlangıç önerisidir**. Listeleme ve detay sayfalarının ön yüzü bu alan adlarıyla hazırlanmış ve örnek veriyle test edilmiştir. Model bu önerideki adlarla oluşturulursa ön yüzde değişiklik gerekmez. Farklı adlar tercih edilirse sorun değil; ön yüzde yalnızca ilgili yerler güncellenir.
+| Konu | 24 Kasım önerisi | Yağız'ın modeli (esas alınan) | Uyarlama |
+|---|---|---|---|
+| Metrekare | `squareMeters Int` | `area Float` | API `area` döndürür; filtrelerde ondalıklı değer kabul edilir |
+| İlan sahibi | `owner` | `user` | API `user: { id, name }` döndürür |
+| Görseller | `imageUrls String[]` | `images ListingImage[]` | API `images: [{ id, url }]` döndürür (eklenme sırasıyla) |
+| Gayrimenkul türü | `HOUSE`, `COMMERCIAL` | `VILLA`, `OFFICE` (ilan formundaki değerler) | Filtre ve etiketler `APARTMENT`, `VILLA`, `LAND`, `OFFICE` |
+| Fiyat | `Int` | `Decimal(15,2)` (JSON'da metin olarak döner) | API fiyatı **sayıya çevirerek** döndürür |
+| Açık adres | yok | `address String?` | Listeleme ve detay yanıtında **döndürülmez** (veri minimizasyonu; bkz. Bölüm 6) |
 
-**Bu belge `schema.prisma` dosyasını değiştirmez.** Modeli oluşturmak Yağız'ın sorumluluğundadır.
-
----
-
-## 1. Önerilen Prisma modeli
-
-```prisma
-enum ListingType {
-  SALE   // Satılık
-  RENT   // Kiralık
-}
-
-enum PropertyType {
-  APARTMENT   // Daire
-  HOUSE       // Müstakil ev / villa
-  LAND        // Arsa
-  COMMERCIAL  // İşyeri
-}
-
-enum ListingStatus {
-  PENDING   // Onay bekliyor (yeni ilanın varsayılanı)
-  APPROVED  // Yayında, herkese açık
-  REJECTED  // Reddedildi
-}
-
-model Listing {
-  id           Int           @id @default(autoincrement())
-  title        String
-  description  String
-  price        Int                          // TL, tam sayı (kuruş yok)
-  listingType  ListingType
-  propertyType PropertyType
-  city         String
-  district     String
-  squareMeters Int
-  roomCount    String?                      // "3+1" gibi; arsa/işyerinde boş olabilir
-  status       ListingStatus @default(PENDING)
-  imageUrls    String[]                     // PostgreSQL dizi alanı
-  userId       Int
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-
-  owner User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([status, createdAt])
-  @@index([status, price])
-  @@index([city, district])
-}
-```
-
-`User` modeline de karşı ilişki satırı eklenmesi gerekir (Prisma bunu zorunlu tutar; `User` modeli Zemzem'in hazırladığı modeldir):
-
-```prisma
-model User {
-  // ... mevcut alanlar ...
-  listings Listing[]
-}
-```
-
-### Kararların gerekçeleri
-
-| Karar | Gerekçe |
-|---|---|
-| `price` için `Int` (TL) | Emlak fiyatlarında kuruş kullanılmaz; ondalıklı sayılarda yuvarlama hatası riski yoktur. |
-| `status` varsayılanı `PENDING` | Yeni ilan yönetici onayı olmadan yayına çıkmaz (Risk 4: sahte ilan). Onaylama Asmin'in yönetici panelinden yapılır. |
-| `roomCount` için `String?` | "3+1", "2+0" gibi Türkiye'ye özgü biçim sayı olarak tutulamaz; arsa ve işyerinde boş olabilir. |
-| `imageUrls` için `String[]` | En basit çözümdür. Görsel sırası, kapak görseli gibi ihtiyaçlar doğarsa ayrı bir `ListingImage` tablosu tercih edilebilir; karar Yağız'ındır. |
-| İlişki alanının adı `owner` | Detay sayfası ilan sahibini `listing.owner.name` olarak okur. |
-| İndeksler | Listeleme her zaman `status = APPROVED` ile filtrelenir ve tarihe/fiyata göre sıralanır; bu indeksler sorguyu hızlandırır. |
+Ekipte tek bir terim seti olması için modelin adları esas alınmıştır.
 
 ---
 
-## 2. `GET /api/listings`: İlan listeleme, arama ve filtreleme
+## 1. `GET /api/listings`: İlan listeleme, arama ve filtreleme
 
 **Yetki:** Herkes (giriş gerekmez)
-**Kural:** Yalnızca `status = APPROVED` ilanlar döner.
+**Kural:** Yalnızca `status = APPROVED` ilanlar döner. Kullanıcı bu koşulu değiştiremez.
 
 ### Sorgu parametreleri
 
@@ -97,20 +37,18 @@ Hepsi isteğe bağlıdır ve birlikte kullanılabilir.
 
 | Parametre | Tür | Kural | Örnek |
 |---|---|---|---|
-| `search` | metin | En fazla 100 karakter; başlık **veya** açıklamada, büyük/küçük harf duyarsız arama | `search=deniz` |
+| `search` | metin | En fazla 100 karakter; başlık **veya** açıklamada, büyük/küçük harf duyarsız | `search=deniz` |
 | `city` | metin | Tam eşleşme, büyük/küçük harf duyarsız | `city=İzmir` |
 | `district` | metin | Tam eşleşme, büyük/küçük harf duyarsız | `district=Konak` |
-| `listingType` | enum | `SALE` veya `RENT` | `listingType=RENT` |
-| `propertyType` | enum | `APARTMENT`, `HOUSE`, `LAND`, `COMMERCIAL` | `propertyType=HOUSE` |
+| `listingType` | değer | `SALE` veya `RENT` | `listingType=RENT` |
+| `propertyType` | değer | `APARTMENT`, `VILLA`, `LAND`, `OFFICE` | `propertyType=VILLA` |
 | `roomCount` | metin | Tam eşleşme | `roomCount=3+1` |
-| `minPrice`, `maxPrice` | tam sayı | 0 veya daha büyük; `minPrice ≤ maxPrice` | `minPrice=1000000` |
-| `minArea`, `maxArea` | tam sayı | 0 veya daha büyük; `minArea ≤ maxArea` (`squareMeters` alanına uygulanır) | `maxArea=200` |
-| `sort` | enum | `newest` (varsayılan), `oldest`, `price_asc`, `price_desc`; bilinmeyen değer hata vermez, `newest` kabul edilir | `sort=price_asc` |
-| `page` | tam sayı | 1 veya daha büyük; varsayılan 1; geçersiz değer hata vermez, 1 kabul edilir | `page=2` |
+| `minPrice`, `maxPrice` | sayı | 0 veya daha büyük, ondalıklı olabilir, en fazla 9.999.999.999.999,99; `minPrice ≤ maxPrice` | `minPrice=1000000` |
+| `minArea`, `maxArea` | sayı | 0 veya daha büyük, ondalıklı olabilir; `minArea ≤ maxArea` (`area` alanına uygulanır) | `maxArea=200` |
+| `sort` | değer | `newest` (varsayılan), `oldest`, `price_asc`, `price_desc`; bilinmeyen değer `newest` kabul edilir | `sort=price_asc` |
+| `page` | tam sayı | 1 veya daha büyük; geçersiz değer 1 kabul edilir; son sayfadan büyükse son sayfa döner | `page=2` |
 
-Tanımlı olmayan parametreler (ör. `status`, `pageSize`) yok sayılır. Aynı parametre birden fazla gönderilirse (`?city=A&city=B`) istek 400 ile reddedilir.
-
-Sayfa boyutu **sunucuda sabittir (6)** ve istemciden alınmaz.
+Sayfa boyutu **sunucuda sabittir (6)**. Tanımlı olmayan parametreler (ör. `status`, `pageSize`) yok sayılır. Aynı parametre birden fazla gönderilirse istek 400 ile reddedilir.
 
 ### Başarılı yanıt — `200`
 
@@ -126,11 +64,11 @@ Sayfa boyutu **sunucuda sabittir (6)** ve istemciden alınmaz.
       "propertyType": "APARTMENT",
       "city": "Muğla",
       "district": "Marmaris",
-      "squareMeters": 155,
+      "area": 155,
       "roomCount": "3+1",
-      "imageUrls": ["https://..."],
       "createdAt": "2026-11-20T10:00:00.000Z",
-      "owner": { "id": 2, "name": "Ayşe Yılmaz" }
+      "user": { "id": 2, "name": "Ayşe Yılmaz" },
+      "images": [{ "id": 4, "url": "/uploads/listings/abc.jpg" }]
     }
   ],
   "pagination": { "page": 1, "pageSize": 6, "total": 8, "totalPages": 2 }
@@ -138,72 +76,65 @@ Sayfa boyutu **sunucuda sabittir (6)** ve istemciden alınmaz.
 ```
 
 - Sonuç yoksa `listings: []`, `total: 0`, `totalPages: 1` döner (hata değildir).
-- İstenen sayfa toplam sayfadan büyükse son sayfa döner.
-- `status`, `userId`, `updatedAt` ve ilan sahibinin e-postası **dönmez**.
+- `status`, `userId`, `updatedAt`, `address` ve ilan sahibinin e-postası **dönmez**.
 
 ### Hata yanıtları
 
-`API_CONTRACT.md` ile uyumlu biçimde `{ "message": "..." }` döner.
-
 | Kod | Durum | Örnek mesaj |
 |---|---|---|
-| 400 | Geçersiz parametre (sayı olmayan veya ondalıklı fiyat/m², negatif değer, min > max, bilinmeyen `listingType`/`propertyType`, 100 karakteri aşan arama, tekrarlanan parametre) | `"Minimum fiyat, maksimum fiyat değerinden büyük olamaz."` |
+| 400 | Geçersiz parametre (sayı olmayan değer, negatif değer, sınırı aşan değer, min > max, bilinmeyen `listingType`/`propertyType`, 100 karakteri aşan arama, tekrarlanan parametre) | `"Minimum fiyat, maksimum fiyat değerinden büyük olamaz."` |
 | 500 | Sunucu / veritabanı hatası | `"Sunucu hatası."` |
 
 ---
 
-## 3. `GET /api/listings/:id`: İlan detayı
+## 2. `GET /api/listings/:id`: İlan detayı
 
-**Yetki:** Herkes (giriş gerekmez)
-
-### Başarılı yanıt — `200`
-
-```json
-{
-  "listing": {
-    "id": 1,
-    "title": "Deniz Manzaralı Modern Daire",
-    "description": "Marina yürüme mesafesinde, geniş balkonlu...",
-    "price": 7250000,
-    "listingType": "SALE",
-    "propertyType": "APARTMENT",
-    "city": "Muğla",
-    "district": "Marmaris",
-    "squareMeters": 155,
-    "roomCount": "3+1",
-    "imageUrls": ["https://...", "https://..."],
-    "createdAt": "2026-11-20T10:00:00.000Z",
-    "owner": { "id": 2, "name": "Ayşe Yılmaz" }
-  }
-}
-```
-
-### Hata yanıtları
+**Yetki:** Herkes (giriş gerekmez). Yanıttaki `listing` nesnesi listelemedeki ilanla aynı alanları taşır.
 
 | Kod | Durum | Mesaj |
 |---|---|---|
-| 400 | `id` pozitif tam sayı değil (`/api/listings/abc`) | `"Geçersiz ilan numarası."` |
+| 200 | Onaylı ilan | `{ "listing": { ... } }` |
+| 400 | `id` pozitif tam sayı değil | `"Geçersiz ilan numarası."` |
 | 404 | İlan yok **veya** `APPROVED` değil | `"İlan bulunamadı veya yayında değil."` |
 | 500 | Sunucu hatası | `"Sunucu hatası."` |
 
-Onaylanmamış ilan için **403 değil 404** döner. Böylece ilan numarası tahmin eden biri gizli bir ilanın var olduğunu öğrenemez (bkz. `docs/dir/DREAD_LISTELEME_DETAY.md`, Risk 6).
+Onaylanmamış ilan için **403 değil 404** döner; numara tahmin eden biri gizli bir ilanın var olduğunu öğrenemez (bkz. `docs/dir/DREAD_LISTELEME_DETAY.md`, Risk 6).
 
 ---
 
-## 4. Diğer ekip üyeleri için notlar
+## 3. Mevcut ilan yönetimi rotalarıyla ilişkisi
 
-- **Yağız:** İlan oluşturma ve düzenlemede aynı alan adları ve enum değerleri kullanılırsa listeleme tarafında ek dönüşüm gerekmez. Fiyat ve metrekarenin pozitif tam sayı olarak doğrulanması, görsel adreslerinin geçerli URL olması listelemenin doğruluğu için önemlidir.
-- **Asmin:** Yönetici paneli ilan onayında `status` alanını `APPROVED` / `REJECTED` yapar. Listeleme yalnızca `APPROVED` olanları gösterir.
-- **Leyla:** Favori ve iletişim bileşenleri için `listing.id` (ilan) ve `listing.owner.id` (ilan sahibi) kullanılabilir. Detay sayfasında bu bileşenler için ayrılmış alan `data-integration-slot="favorite-contact"` ile işaretlidir.
+Yağız'ın rotaları (`POST /api/listings`, `PATCH`/`DELETE /api/listings/:id`, görsel rotaları) farklı HTTP metotları kullandığı için bu API ile çakışmaz. Bu modül yalnızca `GET` isteklerini karşılar.
 
-## 5. Yağız ile netleştirilecek sorular
+## 4. Ön yüz
 
-1. Alan adları bu öneriyle aynı olabilir mi? Değişecekse hangileri?
-2. Görseller `String[]` olarak mı, ayrı bir tabloda mı tutulacak?
-3. Silinen ilanlar veritabanından tamamen mi silinecek, yoksa bir durum alanıyla mı gizlenecek?
-4. Bir ilan düzenlendiğinde tekrar onaya (`PENDING`) düşecek mi?
-5. Listelemede "yayın tarihi" olarak `createdAt` mi, onaylanma tarihi mi gösterilmeli? (Onay tarihi istenirse modele `approvedAt` eklenebilir.)
+- `frontend/src/features/listings/listingsService.js` varsayılan olarak bu API'yi kullanır (`USE_MOCK_DATA = false`).
+- Görsel adresleri (`/uploads/listings/...`) ve `/api` istekleri, `vite.config.js`'teki proxy ayarıyla backend'e yönlenir.
 
-## 6. Kesinleşince
+## 5. Bağlantı için gerekenler (ilgili ekip üyelerinin dosyaları)
 
-Üzerinde anlaşılan hâli, `API_CONTRACT.md` dosyasına ilan bölümü olarak Pull Request ile eklenecek ve bu taslak kaldırılacaktır.
+Bu modül başka ekip üyelerinin dosyalarını değiştirmez. Etkinleştirmek için dosya sahiplerinin eklemesi gereken satırlar:
+
+**`backend/src/app.js` (Zemzem):** `prisma` tanımından sonra, `module.exports`'tan önce:
+```js
+const { createListingsRouter } = require("./listings/listingsRouter");
+app.use("/api/listings", createListingsRouter(prisma));
+```
+
+**`frontend/src/App.jsx` (Nurşen):** importlara:
+```jsx
+import ListingsPage from './features/listings/ListingsPage.jsx'
+import ListingDetailPage from './features/listings/ListingDetailPage.jsx'
+```
+rotalarda `/ilanlar` satırının yerine:
+```jsx
+<Route path="/ilanlar" element={<ListingsPage />} />
+<Route path="/ilanlar/:id" element={<ListingDetailPage />} />
+```
+
+İki ekleme **birlikte** yapılmalıdır. Yalnızca sayfa bağlanır, API bağlanmazsa listeleme sayfası hata mesajı gösterir.
+
+## 6. Ekiple netleştirilecek konular
+
+1. **Açık adres (`address`) herkese açık gösterilsin mi?** Şu an veri minimizasyonu gereği gösterilmiyor; ekip isterse tek satırla eklenebilir.
+2. **`propertyType` ve `listingType` serbest metin:** Modelde ve ilan oluşturma doğrulamasında bu alanlar `String`; API üzerinden form dışı bir değer (ör. `HOUSE`) kaydedilebilir. Böyle bir ilan filtrelerle bulunamaz ve etikette ham değer görünür. Değerlerin enum veya `z.enum` ile sınırlandırılması önerilir (Yağız'ın kararı).

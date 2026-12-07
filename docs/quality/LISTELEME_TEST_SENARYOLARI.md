@@ -6,10 +6,12 @@
 | **Sorumlu** | Kübra |
 | **İlgili Issue** | #12 (LIST-01) |
 | **Branch** | `feature/listing-search` |
-| **Test edilen sürüm** | commit `2d4c2d1` |
-| **Son güncelleme** | 24 Kasım 2026 |
+| **Test edilen sürüm** | `feature/listing-search`, develop (PR #15, #16) birleştirildikten sonra |
+| **Son güncelleme** | 8 Aralık 2026 |
 
 ## 1. Kapsam ve mevcut durum
+
+> **8 Aralık 2026 güncellemesi:** Yağız'ın `Listing` modeli (PR #15), Asmin'in ilan onay/red özelliği (PR #16) ve Nurşen'in güncel arayüzü develop'a katıldı ve bu branch'e birleştirildi. Modül Yağız'ın modeline uyarlandı (`area`, `user`, `images`, `VILLA`/`OFFICE`, Decimal fiyat). Ön yüz testleri ekibin test aracı **Vitest**'e taşındı (`npm test`). Sayfaların `App.jsx`'e ve API'nin `app.js`'e bağlanması dosya sahiplerince yapılacaktır. Bu bilgisayarda PostgreSQL kurulu olmadığından gerçek veritabanıyla uçtan uca test henüz yapılmadı.
 
 Bu belge, ilan listeleme, arama, filtreleme, sıralama, sayfalama ve detay özelliklerinin test senaryolarını ve sonuçlarını içerir.
 
@@ -35,13 +37,13 @@ Testlerde kullanılan 10 örnek ilan (`mockListings.js`):
 | ID | Durum | İl / İlçe | Tip | Tür | Fiyat (TL) | m² | Oda | Görsel |
 |---:|---|---|---|---|---:|---:|---|---:|
 | 1 | APPROVED | Muğla / Marmaris | SALE | APARTMENT | 7.250.000 | 155 | 3+1 | 2 |
-| 2 | APPROVED | İstanbul / Beşiktaş | SALE | HOUSE | 32.000.000 | 420 | 5+2 | 3 |
+| 2 | APPROVED | İstanbul / Beşiktaş | SALE | VILLA | 32.000.000 | 420 | 5+2 | 3 |
 | 3 | APPROVED | Ankara / Çankaya | RENT | APARTMENT | 28.000 | 118 | 2+1 | 1 |
 | 4 | APPROVED | İstanbul / Kadıköy | RENT | APARTMENT | 22.000 | 55 | 1+1 | 1 |
 | 5 | APPROVED | İzmir / Urla | SALE | LAND | 3.400.000 | 900 | — | 1 |
-| 6 | APPROVED | İzmir / Konak | RENT | COMMERCIAL | 45.000 | 80 | — | 1 |
+| 6 | APPROVED | İzmir / Konak | RENT | OFFICE | 45.000 | 80 | — | 1 |
 | 7 | APPROVED | Ankara / Yenimahalle | SALE | APARTMENT | 12.500.000 | 210 | 4+1 | 2 |
-| 8 | APPROVED | Muğla / Bodrum | SALE | HOUSE | 9.800.000 | 180 | 3+1 | 2 |
+| 8 | APPROVED | Muğla / Bodrum | SALE | VILLA | 9.800.000 | 180 | 3+1 | 2 |
 | 9 | **PENDING** | İstanbul / Üsküdar | SALE | APARTMENT | 5.000.000 | 100 | 2+1 | 1 |
 | 10 | **REJECTED** | Ankara / Keçiören | RENT | APARTMENT | 1.000 | 40 | 1+0 | 0 |
 
@@ -54,10 +56,11 @@ Testlerde kullanılan 10 örnek ilan (`mockListings.js`):
 **Çalıştırma** (`frontend/` klasöründe):
 
 ```bash
-node --test src/features/listings/
+npm test
 ```
 
-**Tarih:** 24 Kasım 2026 — **Ortam:** Node.js v26.13.1 — **Sonuç: 22/22 geçti.**
+**İlk çalıştırma:** 24 Kasım 2026, `node:test`, 22/22 geçti.
+**Son çalıştırma:** 8 Aralık 2026, Vitest 4.1.12 — **Sonuç: 25/25 geçti** (LST-23…25 eklendi).
 
 ### 3.1. Listeleme ve yayın durumu
 
@@ -116,11 +119,15 @@ node --test src/features/listings/
 | LST-21 | Satılık fiyat biçimi | `7250000`, SALE | `7.250.000 TL` | ✅ Geçti |
 | LST-22 | Kiralık fiyat biçimi | `28000`, RENT | `28.000 TL / ay` | ✅ Geçti |
 
+| LST-23 | Kuruşlu ve metin fiyat (Decimal) | `'7250000.00'`, `1500.5`, `'abc'` | `7.250.000 TL`, `1.500,5 TL`, `Fiyat belirtilmemiş` | ✅ Geçti |
+| LST-24 | Metrekare biçimi (Float) | `155`, `120.5` | `155 m²`, `120,5 m²` | ✅ Geçti |
+| LST-25 | İlk görsel (`ListingImage`) | `images: [{url}]`, `[]` | Adres, `null` | ✅ Geçti |
+
 ### 3.8. Gerçek backend bağlantı kodu (sahte `fetch` ile)
 
 `listingsService.js` içindeki gerçek backend bağlantı kodu (`USE_MOCK_DATA = false` olduğunda kullanılır), backend çalışmadan, tarayıcının `fetch` fonksiyonu sahtesiyle değiştirilerek test edilmiştir.
 
-**Test dosyası:** `frontend/src/features/listings/listingsApi.test.js` — **Tarih:** 24 Kasım 2026 — **Sonuç: 12/12 geçti** (Bölüm 3 toplamı 34/34).
+**Test dosyası:** `frontend/src/features/listings/listingsApi.test.js` — **Son çalıştırma:** 8 Aralık 2026, Vitest — **Sonuç: 12/12 geçti** (Bölüm 3 toplamı 37/37; Nurşen'in testleriyle birlikte `npm test` 50/50).
 
 | No | Senaryo | Beklenen sonuç | Sonuç |
 |---|---|---|---|
@@ -225,7 +232,7 @@ Veritabanına bağlı olmayan kısım (istek doğrulama, `where`/`orderBy` üret
 node --test src/listings/
 ```
 
-**Tarih:** 24 Kasım 2026 — **Sonuç: 31/31 geçti.**
+**Son çalıştırma:** 8 Aralık 2026 — **Sonuç: 33/33 geçti** (Yağız'ın modeline göre güncellendi; BE-12b ve BE-32 eklendi: ilan formundaki türler kabul edilir, Decimal fiyat sayıya çevrilir).
 
 Kapsanan başlıklar: varsayılan değerler, boş parametreler, sayı dönüşümü, geçersiz/negatif/ondalıklı/aşırı büyük sayılar, min > max, arama uzunluğu, bilinmeyen enum, tekrarlanan parametre, bilinmeyen sıralama ve sayfa, tanımsız parametrelerin yok sayılması, `status: APPROVED` koşulunun her zaman eklenmesi ve kullanıcı tarafından değiştirilememesi, çoklu filtre, kararlı sıralama, sayfalama sınırları, ilan numarası doğrulama, yanıtta gizli alan bulunmaması.
 
@@ -234,7 +241,9 @@ Kapsanan başlıklar: varsayılan değerler, boş parametreler, sayı dönüşü
 `GET /api/listings` ve `GET /api/listings/:id` rotaları, geçici bir portta başlatılan gerçek bir Express sunucusuna gerçek HTTP istekleri gönderilerek test edilmiştir. Veritabanı yerine, yapılan çağrıları kaydeden sahte bir `prisma` nesnesi kullanılmıştır (rota veritabanı bağlantısını dışarıdan aldığı için mümkündür).
 
 **Test dosyası:** `backend/src/listings/listingsRouter.test.js` (RT-01 … RT-16)
-**Tarih:** 24 Kasım 2026 — **Sonuç: 16/16 geçti** (6.1 ile birlikte 47/47).
+**Son çalıştırma:** 8 Aralık 2026 — **Sonuç: 17/17 geçti** (RT-06b eklendi: fiyat yanıtta sayı olarak döner; 6.1 ile birlikte 50/50).
+
+**Model uyumluluk kontrolü:** Sorgudaki tüm alan adları (`select`, `where`, `orderBy`) Prisma'nın model bilgisiyle (`Prisma.dmmf`) karşılaştırıldı; hepsi Yağız'ın modelinde mevcut. Kontrolün kendisi, modelde olmayan `squareMeters` alanını yakalayarak doğrulandı.
 
 Kapsanan başlıklar: başarılı yanıt biçimi, veritabanına yalnızca `APPROVED` koşuluyla gidilmesi, sayım ile listelemenin aynı koşulu kullanması, `skip`/`take` ile veritabanında sayfalama, yanıtta iç bilgi (`skip`, `take`) bulunmaması, izinli alan listesi, sıralamanın iletilmesi, geçersiz parametrede 400 ve **veritabanına hiç gidilmemesi**, boş sonuç, veritabanı hatasında 500 ve iç ayrıntının sızdırılmaması, detayda 400/404/500.
 

@@ -6,13 +6,15 @@ import { Home, ImageOff, MapPin, Square, Tag } from 'lucide-react'
 import {
   LISTING_TYPE_LABELS,
   PROPERTY_TYPE_LABELS,
+  firstImageUrl,
+  formatArea,
   formatLocation,
   formatPrice,
   labelOf,
 } from './listingFormat.js'
 
 export default function ListingCard({ listing }) {
-  const image = listing.imageUrls?.[0]
+  const image = firstImageUrl(listing)
 
   return (
     <article className="listing-card listings-card">
@@ -33,7 +35,7 @@ export default function ListingCard({ listing }) {
           <p><MapPin size={15} /> {formatLocation(listing)}</p>
           <div className="listing-meta">
             <span><Home size={16} /> {labelOf(PROPERTY_TYPE_LABELS, listing.propertyType)}</span>
-            <span><Square size={16} /> {listing.squareMeters} m²</span>
+            <span><Square size={16} /> {formatArea(listing.area)}</span>
             {listing.roomCount && <span><Tag size={16} /> {listing.roomCount}</span>}
           </div>
         </div>

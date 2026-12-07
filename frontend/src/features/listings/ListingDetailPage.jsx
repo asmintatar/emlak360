@@ -12,6 +12,7 @@ import { ListingError, fetchListingById } from './listingsService.js'
 import {
   LISTING_TYPE_LABELS,
   PROPERTY_TYPE_LABELS,
+  formatArea,
   formatDate,
   formatLocation,
   formatPrice,
@@ -55,7 +56,7 @@ export default function ListingDetailPage() {
       <BackLink />
 
       {/* key: başka ilana geçilince galeri ilk görselden başlasın */}
-      <Gallery key={listing.id} images={listing.imageUrls ?? []} title={listing.title} />
+      <Gallery key={listing.id} images={(listing.images ?? []).map((image) => image.url)} title={listing.title} />
 
       <div className="listings-detail-layout">
         <div className="listings-detail-main">
@@ -74,7 +75,7 @@ export default function ListingDetailPage() {
               <div><dt><Tag size={16} /> İlan no</dt><dd>{listing.id}</dd></div>
               <div><dt><Home size={16} /> Gayrimenkul türü</dt><dd>{labelOf(PROPERTY_TYPE_LABELS, listing.propertyType)}</dd></div>
               <div><dt><Tag size={16} /> İlan tipi</dt><dd>{labelOf(LISTING_TYPE_LABELS, listing.listingType)}</dd></div>
-              <div><dt><Square size={16} /> Metrekare</dt><dd>{listing.squareMeters} m²</dd></div>
+              <div><dt><Square size={16} /> Metrekare</dt><dd>{formatArea(listing.area)}</dd></div>
               <div><dt><Home size={16} /> Oda sayısı</dt><dd>{listing.roomCount ?? 'Belirtilmemiş'}</dd></div>
               <div><dt><MapPin size={16} /> İl / İlçe</dt><dd>{listing.city} / {listing.district}</dd></div>
               <div><dt><CalendarDays size={16} /> Yayın tarihi</dt><dd>{formatDate(listing.createdAt)}</dd></div>
@@ -95,7 +96,7 @@ export default function ListingDetailPage() {
               <span className="listings-detail-avatar"><UserRound size={18} /></span>
               <div>
                 <small>İlan sahibi</small>
-                <strong>{listing.owner?.name ?? 'Bilinmiyor'}</strong>
+                <strong>{listing.user?.name ?? 'Bilinmiyor'}</strong>
               </div>
             </div>
             <p className="listings-detail-date"><CalendarDays size={15} /> {formatDate(listing.createdAt)} tarihinde yayınlandı</p>
@@ -104,9 +105,9 @@ export default function ListingDetailPage() {
           {/*
             ===== LEYLA İÇİN ENTEGRASYON ALANI =====
             Favori butonu ve iletişim formu bileşenleri buraya eklenecek.
-            Kullanılabilecek bilgiler: listing.id (ilan numarası), listing.owner.id (ilan sahibi).
+            Kullanılabilecek bilgiler: listing.id (ilan numarası), listing.user.id (ilan sahibi).
             Örnek: <FavoriteButton listingId={listing.id} />
-                   <ContactForm listingId={listing.id} ownerId={listing.owner?.id} />
+                   <ContactForm listingId={listing.id} ownerId={listing.user?.id} />
             Bu kutu (data-integration-slot) bileşenler eklenince kaldırılabilir.
           */}
           <div className="listings-integration-slot" data-integration-slot="favorite-contact">

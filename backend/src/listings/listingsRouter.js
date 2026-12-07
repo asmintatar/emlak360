@@ -1,7 +1,7 @@
 // İLAN LİSTELEME VE DETAY API'Sİ
 //   GET /api/listings      -> onaylı ilanlar (arama, filtre, sıralama, sayfalama)
 //   GET /api/listings/:id  -> tek onaylı ilanın detayı
-// Sözleşme: docs/architecture/LISTINGS_API_TASLAK.md
+// Sözleşme: docs/architecture/API_CONTRACT.md (genel ilan listeleme bölümü)
 //
 // Kalite kararı (bağımlılık enjeksiyonu): Router veritabanı bağlantısını kendisi
 // oluşturmaz, dışarıdan alır. Böylece
@@ -9,12 +9,13 @@
 //   - app.js ile döngüsel import oluşmaz (bkz. API_CONTRACT.md),
 //   - testlerde gerçek veritabanı yerine sahte bir nesne verilebilir.
 //
-// app.js'e bağlamak için (Zemzem ile koordine edilerek):
+// app.js'e bağlamak için (app.js Zemzem'in dosyasıdır; ekleme onun tarafından yapılır):
 //   const { createListingsRouter } = require("./listings/listingsRouter");
 //   app.use("/api/listings", createListingsRouter(prisma));
 const express = require("express");
 const {
   PUBLIC_LISTING_SELECT,
+  toPublicListing,
   parseListingsQuery,
   buildListingsWhere,
   buildListingsOrderBy,
@@ -47,7 +48,7 @@ function createListingsRouter(prisma) {
         select: PUBLIC_LISTING_SELECT,
       });
 
-      return res.json({ listings, pagination });
+      return res.json({ listings: listings.map(toPublicListing), pagination });
     } catch (error) {
       console.error("İlan listeleme hatası:", error);
       return res.status(500).json({ message: "Sunucu hatası." });
@@ -71,7 +72,7 @@ function createListingsRouter(prisma) {
       if (!listing) {
         return res.status(404).json({ message: "İlan bulunamadı veya yayında değil." });
       }
-      return res.json({ listing });
+      return res.json({ listing: toPublicListing(listing) });
     } catch (error) {
       console.error("İlan detay hatası:", error);
       return res.status(500).json({ message: "Sunucu hatası." });

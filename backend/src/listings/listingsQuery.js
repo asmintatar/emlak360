@@ -2,20 +2,26 @@
 // Bu dosya veritabanına dokunmaz; yalnızca gelen isteği doğrular ve
 // Prisma'ya gönderilecek sorgu nesnelerini hazırlar (saf fonksiyonlar).
 // Böylece Listing modeli olmadan da test edilebilir.
-// Sözleşme: docs/architecture/LISTINGS_API_TASLAK.md
+// Model: Yağız'ın Listing modeli (backend/prisma/schema.prisma)
+// Sözleşme: docs/architecture/API_CONTRACT.md (genel ilan listeleme bölümü)
 const { z } = require("zod");
 
 const PAGE_SIZE = 6;
 const MAX_SEARCH_LENGTH = 100;
-// PostgreSQL "integer" üst sınırı; daha büyük sayılar veritabanında hata (500) üretir
+// PostgreSQL "integer" üst sınırı (ilan numarası ve sayfa için)
 const MAX_INT = 2147483647;
+// Listing.price: Decimal(15, 2) -> en fazla 9.999.999.999.999,99
+const MAX_PRICE = 9999999999999.99;
+// Listing.area: Float; makul bir üst sınır (aşırı büyük girdileri reddetmek için)
+const MAX_AREA = 10000000;
 
+// Yağız'ın ilan formundaki değerlerle aynı (ListingManagement.jsx)
 const LISTING_TYPES = ["SALE", "RENT"];
-const PROPERTY_TYPES = ["APARTMENT", "HOUSE", "LAND", "COMMERCIAL"];
+const PROPERTY_TYPES = ["APARTMENT", "VILLA", "LAND", "OFFICE"];
 const SORT_OPTIONS = ["newest", "oldest", "price_asc", "price_desc"];
 
 // Herkese açık yanıtta yer alacak alanlar (beyaz liste).
-// status, userId, updatedAt ve ilan sahibinin e-postası BİLEREK yoktur.
+// status, userId, updatedAt, açık adres (address) ve ilan sahibinin e-postası BİLEREK yoktur.
 const PUBLIC_LISTING_SELECT = {
   id: true,
   title: true,
@@ -25,12 +31,18 @@ const PUBLIC_LISTING_SELECT = {
   propertyType: true,
   city: true,
   district: true,
-  squareMeters: true,
+  area: true,
   roomCount: true,
-  imageUrls: true,
   createdAt: true,
-  owner: { select: { id: true, name: true } },
+  user: { select: { id: true, name: true } },
+  images: { select: { id: true, url: true }, orderBy: { id: "asc" } },
 };
+
+// Prisma Decimal alanı JSON'da metin ("7250000") olarak döner; ön yüz sayı bekler.
+// Fiyat üst sınırı (MAX_PRICE) JavaScript sayılarının hassas aralığındadır.
+function toPublicListing(listing) {
+  return { ...listing, price: listing.price === null || listing.price === undefined ? null : Number(listing.price) };
+}
 
 // Boş metin ("?city=") gönderilmemiş sayılır
 const emptyToUndefined = (value) =>
@@ -46,14 +58,15 @@ const optionalText = (label, max) =>
       .optional()
   );
 
-const optionalAmount = (label) =>
+// Fiyat ve metrekare modelde ondalıklı olabildiği için ondalıklı filtre değerleri kabul edilir
+const optionalAmount = (label, max) =>
   z.preprocess(
     emptyToUndefined,
     z.coerce
       .number({ error: `${label} geçerli bir sayı olmalı.` })
-      .int({ error: `${label} tam sayı olmalı.` })
+      .finite({ error: `${label} geçerli bir sayı olmalı.` })
       .min(0, { error: `${label} negatif olamaz.` })
-      .max(MAX_INT, { error: `${label} çok büyük.` })
+      .max(max, { error: `${label} çok büyük.` })
       .optional()
   );
 
@@ -71,10 +84,10 @@ const listingsQuerySchema = z
     roomCount: optionalText("Oda sayısı", 10),
     listingType: optionalEnum("İlan tipi", LISTING_TYPES),
     propertyType: optionalEnum("Gayrimenkul türü", PROPERTY_TYPES),
-    minPrice: optionalAmount("Minimum fiyat"),
-    maxPrice: optionalAmount("Maksimum fiyat"),
-    minArea: optionalAmount("Minimum metrekare"),
-    maxArea: optionalAmount("Maksimum metrekare"),
+    minPrice: optionalAmount("Minimum fiyat", MAX_PRICE),
+    maxPrice: optionalAmount("Maksimum fiyat", MAX_PRICE),
+    minArea: optionalAmount("Minimum metrekare", MAX_AREA),
+    maxArea: optionalAmount("Maksimum metrekare", MAX_AREA),
     // Bilinmeyen sıralama veya geçersiz sayfa hata değildir; varsayılana döner
     // (ön yüzdeki örnek veri servisiyle aynı davranış).
     sort: z.enum(SORT_OPTIONS).catch("newest"),
@@ -133,7 +146,7 @@ function buildListingsWhere(data) {
   const price = rangeFilter(data.minPrice, data.maxPrice);
   if (price) where.price = price;
   const area = rangeFilter(data.minArea, data.maxArea);
-  if (area) where.squareMeters = area;
+  if (area) where.area = area;
 
   return where;
 }
@@ -178,6 +191,7 @@ function parseListingId(raw) {
 module.exports = {
   PAGE_SIZE,
   PUBLIC_LISTING_SELECT,
+  toPublicListing,
   parseListingsQuery,
   buildListingsWhere,
   buildListingsOrderBy,

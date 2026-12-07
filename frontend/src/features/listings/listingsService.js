@@ -4,11 +4,11 @@
 import { mockListings } from './mockListings.js'
 
 // VERİ KAYNAĞI ANAHTARI:
-//   true  -> örnek veri (mockListings.js). Backend hazır olana kadar.
 //   false -> gerçek backend: GET /api/listings, GET /api/listings/:id
-//            (Vite proxy'si /api isteklerini http://localhost:5000'e yönlendirmelidir)
-// Backend ve Listing modeli hazır olunca yalnızca bu satır false yapılır.
-export const USE_MOCK_DATA = true
+//            (vite.config.js'teki proxy /api ve /uploads isteklerini backend'e yönlendirir)
+//   true  -> örnek veri (mockListings.js); backend olmadan arayüzü denemek için.
+// Listing modeli develop'a katıldığı için varsayılan gerçek backend'dir.
+export const USE_MOCK_DATA = false
 
 export const PAGE_SIZE = 6
 
@@ -54,7 +54,7 @@ const SORTERS = {
 // ===================== ÖRNEK VERİ KAYNAĞI =====================
 // Backend'deki davranışın aynısını taklit eder (backend/src/listings/).
 
-async function fetchListingsFromMock(params = {}) {
+export async function fetchListingsFromMock(params = {}) {
   await wait(300)
 
   // 1) Girdileri doğrula
@@ -84,8 +84,8 @@ async function fetchListingsFromMock(params = {}) {
   if (params.roomCount) results = results.filter((l) => l.roomCount === params.roomCount)
   if (minPrice !== null) results = results.filter((l) => l.price >= minPrice)
   if (maxPrice !== null) results = results.filter((l) => l.price <= maxPrice)
-  if (minArea !== null) results = results.filter((l) => l.squareMeters >= minArea)
-  if (maxArea !== null) results = results.filter((l) => l.squareMeters <= maxArea)
+  if (minArea !== null) results = results.filter((l) => l.area >= minArea)
+  if (maxArea !== null) results = results.filter((l) => l.area <= maxArea)
 
   // 4) Sıralama (orijinal diziyi bozmamak için kopyası sıralanır)
   results = [...results].sort(SORTERS[sort])
@@ -103,7 +103,7 @@ async function fetchListingsFromMock(params = {}) {
   }
 }
 
-async function fetchListingByIdFromMock(id) {
+export async function fetchListingByIdFromMock(id) {
   await wait(200)
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {

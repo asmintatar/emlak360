@@ -266,9 +266,19 @@ Kübra, kendi yapay zekâ asistanıyla birlikte:
 
 ## 7. İlerleme Durumu
 
-**Son güncelleme:** 24 Kasım 2026
+**Son güncelleme:** 8 Aralık 2026
 **Branch:** `feature/listing-search` (henüz GitHub'a gönderilmedi)
 **İlgili Issue:** #12 (LIST-01)
+
+### 8 Aralık 2026 güncellemesi
+
+- develop (Yağız'ın `Listing` modeli PR #15, Asmin'in ilan onayı PR #16, Nurşen'in güncel arayüzü) bu branch'e **çakışmasız** birleştirildi.
+- Backend ve ön yüz Yağız'ın modeline uyarlandı: `area`, `user`, `images`, `VILLA`/`OFFICE`, Decimal fiyatın sayıya çevrilmesi, açık adresin gizlenmesi.
+- Ön yüz testleri Vitest'e taşındı; ekibin `npm test` komutu **50/50** geçiyor (Nurşen 13 + Kübra 37). Backend testleri **50/50**.
+- Sorgu alan adları Prisma model bilgisiyle karşılaştırıldı; tümü uyumlu.
+- Ön yüz varsayılan olarak gerçek API'yi kullanıyor (`USE_MOCK_DATA = false`).
+- **Başka ekip üyelerinin dosyaları değiştirilmedi.** Sayfaların ve API'nin bağlanması için gereken satırlar `docs/architecture/LISTINGS_API_TASLAK.md` Bölüm 5'te; ekleme dosya sahiplerince yapılacak.
+- Bu bilgisayarda PostgreSQL kurulu olmadığından gerçek veritabanıyla uçtan uca test yapılamadı.
 
 ### Genel durum
 
@@ -312,17 +322,17 @@ Bölüm 2'deki onay kutuları, işler gerçek veritabanıyla doğrulanana kadar 
 ### Testleri çalıştırma
 
 ```bash
-cd frontend && node --test src/features/listings/
+cd frontend && npm test
 cd backend && npm ci && node --test src/listings/
 ```
 
 ### Bilinen eksikler
 
-- Backend, `Listing` modeli olmadığı için gerçek veritabanıyla çalıştırılmadı.
-- Sayfalar `App.jsx` rotalarına kalıcı olarak bağlanmadı (Nurşen'in güncel çalışması develop'a katılınca yapılacak).
+- Backend, Yağız'ın modeline uyarlandı ancak `app.js`'e bağlanmadığı ve yerel veritabanı kurulu olmadığı için gerçek veriyle çalıştırılmadı.
+- Sayfalar `App.jsx` rotalarına bağlanmadı (Nurşen'in dosyası; satırlar hazır).
 - Detay sayfası ve mobil görünüm tarayıcıda test edilmedi.
 - İl/ilçe filtresi tam eşleşme ister; oda sayısı sabit listeden seçilir.
-- Test dosyaları Node.js yerleşik test aracıyla yazıldı; Nurşen'in kurduğu Vitest'e çevrilmesi gerekiyor (Bölüm 8.1).
+- ~~Test dosyalarının Vitest'e çevrilmesi~~ (8 Aralık 2026'da yapıldı).
 
 ---
 

@@ -162,54 +162,67 @@ npm test
 
 Not: Kullanılan tarayıcı paneli yaklaşık 215 px genişliğindeydi; bu, sitenin desteklediği en küçük genişliğin (320 px, `index.css`) altında olduğu için kartlarda görülen sağ kenar kesilmesi hata olarak değerlendirilmemiştir. Mobil testler Bölüm 5'te standart genişliklerle yapılacaktır.
 
+**2. tur — 8 Aralık 2026:**
+
+| | |
+|---|---|
+| **Kapsam** | Listeleme (UI-02…15) ve detay (UI-16…25) sayfalarının kalan testleri |
+| **Ortam** | Ekibin gerçek arayüzü (`App.jsx` rotaları) ve backend'i (`server.js`), Bölüm 6.3'teki veritabanı (örnek veriyle aynı içerik), Chrome |
+| **Test eden** | Kübra |
+| **Sonuç** | Tüm testler geçti; hata bulunmadı |
+
+Notlar:
+- İlk denemede iki adım beklenmedik sonuç verdi; ikisi de test adımından kaynaklandı, kod hatası değildi: (1) sıralama testinde önceki adımdan kalan `city=istanbul` filtresi açıktı; (2) UI-24'te filtre seçilip "Filtrele"ye basılmamıştı. Adımlar doğru tekrarlanınca ikisi de geçti. Sorunlar, adres çubuğundaki URL okunarak ve adımlar otomatik olarak tekrarlanarak teşhis edildi; kod değiştirilmedi.
+- Test sırasında, geçici test veritabanının (PGlite) bağlantısı iki kez takıldı ve yeniden başlatıldı. Bu, gerçek PostgreSQL'de görülmeyen bir test ortamı kısıtıdır.
+
 ### 4.1. Listeleme sayfası (`/ilanlar`)
 
 | No | Senaryo | Adımlar | Beklenen sonuç | Sonuç |
 |---|---|---|---|---|
 | UI-01 | Kart bilgileri | `/ilanlar` aç | Her kartta görsel, başlık, TL biçiminde fiyat, il/ilçe, tür, satılık/kiralık rozeti, m² var | ✅ Geçti (1. tur) |
-| UI-02 | Yükleniyor durumu | Sayfayı aç / filtre değiştir | "Yükleniyor..." göstergesi görünür, eski kartlar soluklaşır | ⏳ Bekliyor |
+| UI-02 | Yükleniyor durumu | Sayfayı aç / filtre değiştir | "Yükleniyor..." göstergesi görünür, eski kartlar soluklaşır | ✅ Geçti (2. tur) |
 | UI-03 | Arama | Kutuya "villa" yaz, Ara'ya bas | Yalnızca eşleşen ilanlar; URL'de `search=villa` | ✅ Geçti (1. tur) |
-| UI-04 | Filtre uygulama | İl: İzmir, Kiralık seç, Filtrele | Yalnızca ilan 6; URL'de `city` ve `listingType` | ✅ Geçti (1. tur) |
-| UI-05 | Form doğrulaması | Min fiyat 5000000, max 1000000, Filtrele | Formda "Minimum fiyat, maksimum fiyattan büyük olamaz" uyarısı; istek gönderilmez | ⏳ Bekliyor |
-| UI-06 | Elle bozulmuş URL | `/ilanlar?minPrice=abc` aç | Kırmızı hata mesajı ve "Filtreleri temizle" butonu | ⏳ Bekliyor |
-| UI-07 | Boş sonuç | "zzzyyy" ara | "Aramana uygun ilan bulunamadı" ve temizle butonu | ⏳ Bekliyor |
-| UI-08 | Filtreleri temizle | Filtre uygula, Temizle'ye bas | Tüm filtreler ve arama kutusu sıfırlanır; 8 ilan | ⏳ Bekliyor |
-| UI-09 | Sıralama | "Fiyat: düşükten yükseğe" seç | Kartlar fiyata göre artan; URL'de `sort=price_asc` | ⏳ Bekliyor |
-| UI-10 | Sayfalama | 2. sayfaya geç, sonra Önceki | Doğru ilanlar; aktif sayfa vurgulu; ilk/son sayfada ilgili buton pasif | ◐ Kısmen (1. tur): 2. sayfaya geçiş ve son sayfada pasif "Sonraki" doğrulandı; "Önceki" denenmedi |
-| UI-11 | Filtre değişince sayfa 1 | 2. sayfadayken filtre uygula | Sayfa 1'e döner (URL'den `page` kalkar) | ⏳ Bekliyor |
+| UI-04 | Filtre uygulama | İl: İzmir, Kiralık seç, Filtrele | Yalnızca ilan 6; URL'de `city` ve `listingType` | ✅ Geçti (1. ve 2. tur) |
+| UI-05 | Form doğrulaması | Min fiyat 5000000, max 1000000, Filtrele | Formda "Minimum fiyat, maksimum fiyattan büyük olamaz" uyarısı; istek gönderilmez | ✅ Geçti (2. tur) |
+| UI-06 | Elle bozulmuş URL | `/ilanlar?minPrice=abc` aç | Kırmızı hata mesajı ve "Filtreleri temizle" butonu | ✅ Geçti (2. tur) |
+| UI-07 | Boş sonuç | "zzzyyy" ara | "Aramana uygun ilan bulunamadı" ve temizle butonu | ✅ Geçti (2. tur) |
+| UI-08 | Filtreleri temizle | Filtre uygula, Temizle'ye bas | Tüm filtreler ve arama kutusu sıfırlanır; 8 ilan | ✅ Geçti (2. tur) |
+| UI-09 | Sıralama | "Fiyat: düşükten yükseğe" seç | Kartlar fiyata göre artan; URL'de `sort=price_asc` | ✅ Geçti (2. tur) |
+| UI-10 | Sayfalama | 2. sayfaya geç, sonra Önceki | Doğru ilanlar; aktif sayfa vurgulu; ilk/son sayfada ilgili buton pasif | ✅ Geçti (2. tur: "Önceki" ve ilk sayfada pasif buton da doğrulandı) |
+| UI-11 | Filtre değişince sayfa 1 | 2. sayfadayken filtre uygula | Sayfa 1'e döner (URL'den `page` kalkar) | ✅ Geçti (2. tur) |
 | UI-12 | Sayfa yenileme | Filtre uygula, F5 | Filtreler ve sonuçlar korunur | ✅ Geçti (1. tur) |
 | UI-13 | Geri tuşu | Filtre uygula, tarayıcıda Geri | Önceki filtre durumu geri gelir, form da güncellenir | ✅ Geçti (1. tur) |
-| UI-14 | Karttan detaya geçiş | Bir karta tıkla | `/ilanlar/:id` açılır | ⏳ Bekliyor |
-| UI-15 | Klavye erişimi | Tab ile kartlar arasında gez, Enter | Odaklanan kart çerçeveyle belli olur, Enter detayı açar | ⏳ Bekliyor |
+| UI-14 | Karttan detaya geçiş | Bir karta tıkla | `/ilanlar/:id` açılır | ✅ Geçti (2. tur) |
+| UI-15 | Klavye erişimi | Tab ile kartlar arasında gez, Enter | Odaklanan kart çerçeveyle belli olur, Enter detayı açar | ✅ Geçti (2. tur) |
 
 ### 4.2. Detay sayfası (`/ilanlar/:id`)
 
 | No | Senaryo | Adımlar | Beklenen sonuç | Sonuç |
 |---|---|---|---|---|
-| UI-16 | Detay bilgilerinin doğruluğu | `/ilanlar/1` aç | Başlık, fiyat (7.250.000 TL), Marmaris/Muğla, 155 m², 3+1, açıklama, yayın tarihi (20 Kasım 2026), ilan sahibi adı Bölüm 2'deki veriyle aynı | ⏳ Bekliyor |
-| UI-17 | Galeri | `/ilanlar/2` aç, küçük resimlere tıkla | Büyük görsel değişir; sayaç "2 / 3" gibi güncellenir | ⏳ Bekliyor |
-| UI-18 | Tek görselli ilan | `/ilanlar/3` aç | Küçük resim şeridi ve sayaç gösterilmez | ⏳ Bekliyor |
-| UI-19 | Geçersiz numara | `/ilanlar/abc` aç | "Geçersiz ilan numarası" ekranı ve "Tüm ilanlara dön" | ⏳ Bekliyor |
-| UI-20 | Olmayan ilan | `/ilanlar/999` aç | "İlan bulunamadı" ekranı | ⏳ Bekliyor |
-| UI-21 | Onay bekleyen ilan | `/ilanlar/9` aç | "İlan bulunamadı" ekranı (UI-20 ile aynı) | ⏳ Bekliyor |
-| UI-22 | Reddedilmiş ilan | `/ilanlar/10` aç | "İlan bulunamadı" ekranı | ⏳ Bekliyor |
-| UI-23 | Kişisel veri | `/ilanlar/1` aç | İlan sahibinin yalnızca adı görünür; e-posta vb. görünmez | ⏳ Bekliyor |
-| UI-24 | Geri dönüş filtreleri korur | Listede filtre uygula → karta tıkla → "İlanlara dön" | Aynı filtreli listeye dönülür | ⏳ Bekliyor |
-| UI-25 | Leyla entegrasyon alanı | `/ilanlar/1` aç | Sağ sütunda "Favori ve iletişim alanı — Leyla tarafından eklenecek" kutusu | ⏳ Bekliyor |
+| UI-16 | Detay bilgilerinin doğruluğu | `/ilanlar/1` aç | Başlık, fiyat (7.250.000 TL), Marmaris/Muğla, 155 m², 3+1, açıklama, yayın tarihi (20 Kasım 2026), ilan sahibi adı Bölüm 2'deki veriyle aynı | ✅ Geçti (2. tur) |
+| UI-17 | Galeri | `/ilanlar/2` aç, küçük resimlere tıkla | Büyük görsel değişir; sayaç "2 / 3" gibi güncellenir | ✅ Geçti (2. tur) |
+| UI-18 | Tek görselli ilan | `/ilanlar/3` aç | Küçük resim şeridi ve sayaç gösterilmez | ✅ Geçti (2. tur) |
+| UI-19 | Geçersiz numara | `/ilanlar/abc` aç | "Geçersiz ilan numarası" ekranı ve "Tüm ilanlara dön" | ✅ Geçti (2. tur) |
+| UI-20 | Olmayan ilan | `/ilanlar/999` aç | "İlan bulunamadı" ekranı | ✅ Geçti (2. tur) |
+| UI-21 | Onay bekleyen ilan | `/ilanlar/9` aç | "İlan bulunamadı" ekranı (UI-20 ile aynı) | ✅ Geçti (2. tur) |
+| UI-22 | Reddedilmiş ilan | `/ilanlar/10` aç | "İlan bulunamadı" ekranı | ✅ Geçti (2. tur) |
+| UI-23 | Kişisel veri | `/ilanlar/1` aç | İlan sahibinin yalnızca adı görünür; e-posta vb. görünmez | ✅ Geçti (2. tur) |
+| UI-24 | Geri dönüş filtreleri korur | Listede filtre uygula → karta tıkla → "İlanlara dön" | Aynı filtreli listeye dönülür | ✅ Geçti (2. tur; bkz. not) |
+| UI-25 | Leyla entegrasyon alanı | `/ilanlar/1` aç | Sağ sütunda "Favori ve iletişim alanı — Leyla tarafından eklenecek" kutusu | ✅ Geçti (2. tur) |
 
 ## 5. Mobil uyumluluk testleri
 
 **Yöntem:** Tarayıcı geliştirici araçlarında cihaz görünümü (375 px telefon, 768 px tablet).
-**Neden bekliyor:** Bölüm 4 ile aynı.
+**Son çalıştırma:** 8 Aralık 2026. Kübra Chrome telefon görünümünde (375 × 714 ve yatay) test etti. Ayrıca Chrome, telefon ekranı taklidiyle (375 px dokunmatik, 768 px) otomatik olarak açılıp sayfa genişliği, taşan öğe, kart sütunları ve filtre paneli ölçüldü; ekran görüntüleri incelendi. **Sonuç: 6/6 geçti.**
 
 | No | Senaryo | Ekran | Beklenen sonuç | Sonuç |
 |---|---|---|---|---|
-| MOB-01 | Filtre paneli | 375 px | Panel gizli; "Filtreler" butonu açıp kapatır; aktif filtre sayısı görünür | ⏳ Bekliyor |
-| MOB-02 | Kart düzeni | 375 px | Kartlar tek sütun; yatay kaydırma yok | ⏳ Bekliyor |
-| MOB-03 | Kart düzeni | 768 px | Kartlar 2 sütun civarı; filtre paneli butonla açılır | ⏳ Bekliyor |
-| MOB-04 | Arama ve sıralama | 375 px | Arama kutusu tam genişlik; sıralama alt satırda | ⏳ Bekliyor |
-| MOB-05 | Sayfalama | 375 px | Butonlar taşmaz, gerekirse alt satıra geçer | ⏳ Bekliyor |
-| MOB-06 | Detay sayfası | 375 px | Galeri küçülür; fiyat kartı bilgilerin altına iner; özellikler tek sütun | ⏳ Bekliyor |
+| MOB-01 | Filtre paneli | 375 px | Panel gizli; "Filtreler" butonu açıp kapatır; aktif filtre sayısı görünür | ✅ Geçti (otomatik ölçüm) |
+| MOB-02 | Kart düzeni | 375 px | Kartlar tek sütun; yatay kaydırma yok | ✅ Geçti (otomatik ölçüm: sayfa genişliği 375, taşan öğe yok) |
+| MOB-03 | Kart düzeni | 768 px | Kartlar 2 sütun civarı; filtre paneli butonla açılır | ✅ Geçti (Kübra: yatay görünümde 2 sütun; otomatik ölçüm 768 px'te 2 sütun) |
+| MOB-04 | Arama ve sıralama | 375 px | Arama kutusu tam genişlik; sıralama alt satırda | ✅ Geçti (otomatik ölçüm ve ekran görüntüsü) |
+| MOB-05 | Sayfalama | 375 px | Butonlar taşmaz, gerekirse alt satıra geçer | ✅ Geçti (otomatik ölçüm: taşan buton yok) |
+| MOB-06 | Detay sayfası | 375 px | Galeri küçülür; fiyat kartı bilgilerin altına iner; özellikler tek sütun | ✅ Geçti (ekran görüntüsü) |
 
 ## 6. Backend API testleri
 
@@ -295,17 +308,17 @@ Kapsanan başlıklar: başarılı yanıt biçimi, veritabanına yalnızca `APPRO
 | Görev dosyasındaki senaryo | Bu belgedeki testler | Durum |
 |---|---|---|
 | İlanların doğru listelenmesi | LST-01, LST-02, UI-01 | Servis ✅, arayüz ✅ |
-| Yayınlanmamış ilanların listede görünmemesi | LST-01, LST-20, UI-21, UI-22 | Servis ✅, arayüz ⏳ |
+| Yayınlanmamış ilanların listede görünmemesi | LST-01, LST-20, UI-21, UI-22 | Servis ✅, arayüz ✅ |
 | Anahtar kelime araması | LST-06, UI-03 | Servis ✅, arayüz ✅ |
 | Tekli ve çoklu filtreler | LST-09, LST-10, UI-04 | Servis ✅, arayüz ✅ |
-| Minimum/maksimum fiyat kontrolü | LST-11, LST-14, UI-05 | Servis ✅, arayüz ⏳ |
-| Sıralama seçenekleri | LST-03, LST-15, LST-16, UI-09 | Servis ✅, arayüz ⏳ |
-| Sayfalama | LST-04, LST-05, UI-10, UI-11 | Servis ✅, arayüz ◐ |
-| Boş arama sonuçları | LST-07, UI-07 | Servis ✅, arayüz ⏳ |
-| Geçersiz filtre değerleri | LST-08, LST-12, LST-13, UI-06 | Servis ✅, arayüz ⏳ |
-| Geçersiz ilan ID'si | LST-18, LST-19, UI-19, UI-20 | Servis ✅, arayüz ⏳ |
-| İlan detay bilgilerinin doğruluğu | LST-17, UI-16, UI-23 | Servis ✅, arayüz ⏳ |
-| Mobil ekran uyumluluğu | MOB-01 … MOB-06 | ⏳ |
+| Minimum/maksimum fiyat kontrolü | LST-11, LST-14, UI-05 | Servis ✅, arayüz ✅ |
+| Sıralama seçenekleri | LST-03, LST-15, LST-16, UI-09 | Servis ✅, arayüz ✅ |
+| Sayfalama | LST-04, LST-05, UI-10, UI-11 | Servis ✅, arayüz ✅ |
+| Boş arama sonuçları | LST-07, UI-07 | Servis ✅, arayüz ✅ |
+| Geçersiz filtre değerleri | LST-08, LST-12, LST-13, UI-06 | Servis ✅, arayüz ✅ |
+| Geçersiz ilan ID'si | LST-18, LST-19, UI-19, UI-20 | Servis ✅, arayüz ✅ |
+| İlan detay bilgilerinin doğruluğu | LST-17, UI-16, UI-23 | Servis ✅, arayüz ✅ |
+| Mobil ekran uyumluluğu | MOB-01 … MOB-06 | ✅ |
 
 ## 8. Bilinen kısıtlar
 

@@ -296,8 +296,8 @@ Bölüm 2'deki onay kutuları, işler gerçek veritabanıyla doğrulanana kadar 
 | D. Sıralama ve sayfalama | Ön yüz ve backend hazır; backend'de kararlı sıralama ve veritabanında sayfalama | LST-15…16, UI-10 ◐, BE-24…28, RT-04 |
 | E. İlan detay sayfası | Ön yüz hazır (galeri, özellikler, 400/404 ekranları, Leyla alanı); backend rotası hazır | LST-17…20, RT-12…16; tarayıcı testleri bekliyor |
 | F. Kullanıcı deneyimi | Mobil uyumlu CSS, yükleniyor/hata/boş durumları, gereksiz istek azaltma hazır | Mobil testler (MOB) bekliyor |
-| Testler | Otomatik: ön yüz **50/50** (Kübra 37), backend **50/50**; uçtan uca **22/22**, parite **22/22**; tarayıcı 1. tur: 5 geçti, 1 kısmen | `docs/quality/LISTELEME_TEST_SENARYOLARI.md` |
-| DİR analizi | Risk 5 (7,2 Yüksek) ve Risk 6 (6,8 Orta) değerlendirildi; 8 Aralık'ta kalan risk: 4,0 Orta ve 3,4 Düşük | `docs/dir/DREAD_LISTELEME_DETAY.md` |
+| Testler | Otomatik: ön yüz **50/50** (Kübra 37), backend **50/50**; uçtan uca **22/22**, parite **22/22**; tarayıcı UI **25/25**, mobil **6/6** | `docs/quality/LISTELEME_TEST_SENARYOLARI.md` |
+| DİR analizi | Risk 5 (7,2 Yüksek) ve Risk 6 (6,8 Orta) değerlendirildi; 8 Aralık'ta kalan risk: 4,0 Orta ve 3,4 Düşük (Risk 6 kapatıldı) | `docs/dir/DREAD_LISTELEME_DETAY.md` |
 | Yağız ile veri yapısı | Yağız'ın modeline uyarlandı (8 Aralık) | `docs/architecture/LISTINGS_API_TASLAK.md` |
 
 ### Eklenen dosyalar
@@ -332,7 +332,7 @@ cd backend && npm ci && node --test src/listings/
 
 - Gerçek veriyle davranış PGlite üzerinde doğrulandı; ekip sunucusunda (gerçek PostgreSQL) kısa bir duman testi önerilir.
 - ~~Sayfalar `App.jsx` rotalarına bağlanmadı.~~ 8 Aralık'ta `App.jsx` ve `app.js`'e bağlandı; Nurşen ve Zemzem'e bilgi verilecek.
-- Detay sayfası ve mobil görünüm tarayıcıda test edilmedi.
+- ~~Detay sayfası ve mobil görünüm tarayıcıda test edilmedi.~~ 8 Aralık'ta test edildi: UI 25/25, MOB 6/6 geçti.
 - İl/ilçe filtresi tam eşleşme ister; oda sayısı sabit listeden seçilir.
 - ~~Test dosyalarının Vitest'e çevrilmesi~~ (8 Aralık 2026'da yapıldı).
 
@@ -351,7 +351,7 @@ Nurşen'in son çalışması (`feature/frontend-pages`, 21 Kasım 2026) `App.jsx
 - [x] Ön yüz test dosyalarını Vitest'e çevir: `node:test` yerine `vitest` içe aktarılır. `npm test` ile hepsinin geçtiğini doğrula.
 - [x] `vite.config.js` içinde `/api` → `http://localhost:5000` proxy ayarının olduğunu kontrol et (gerçek backend bağlantısı için gerekli).
 - [x] Nurşen'e haber vererek `App.jsx`'e iki import ve iki rota ekle: `/ilanlar` → `ListingsPage`, `/ilanlar/:id` → `ListingDetailPage`. (8 Aralık)
-- [ ] Tarayıcıda kalan testleri yap (UI-02, 05–11, 14–25; MOB-01…06) ve test belgesine işle.
+- [x] Tarayıcıda kalan testleri yap (UI-02, 05–11, 14–25; MOB-01…06) ve test belgesine işle. (8 Aralık, hepsi geçti)
 
 ### 8.2. Yağız'ın `Listing` modeli gelince
 
@@ -376,7 +376,7 @@ Nurşen'in son çalışması (`feature/frontend-pages`, 21 Kasım 2026) `App.jsx
 
 - [x] `frontend/src/features/listings/listingsService.js` içinde `USE_MOCK_DATA = false` yap.
 - [x] Test belgesi Bölüm 6'daki API testlerini (API-01…05) ve LST senaryolarını gerçek API üzerinden tekrarla; özellikle Türkçe harf aramasını (API-05) kontrol et. (8 Aralık, PGlite: E2E 22/22, parite 22/22)
-- [ ] Bölüm 4'teki arayüz testlerini gerçek veriyle tekrarla.
+- [x] Bölüm 4'teki arayüz testlerini gerçek veriyle tekrarla. (8 Aralık, 2. tur)
 - [x] DREAD analizindeki iki riski, uygulanan backend önlemlerine göre yeniden puanla.
 
 ### 8.5. Leyla'ya iletilecekler

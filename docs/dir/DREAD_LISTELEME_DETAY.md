@@ -16,7 +16,7 @@ Bu belge, `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 5** ve **Risk 6**'yı değ
 | No | Risk | D | R | E | A | D | DİR skoru | Seviye | Kalan risk (8 Ara) | Durum |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|---|
 | 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | **4,0 — Orta** (sınırda) | Azaltıldı — önlemler gerçek veritabanıyla doğrulandı; kalan kısım ekip kararlarına bağlı (serbest metin türler, il/ilçe tam eşleşme) |
-| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | **3,4 — Düşük** | Azaltıldı — önlemler gerçek veritabanıyla doğrulandı; detay sayfası tarayıcı turu sonrası kapatılabilir |
+| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | **3,4 — Düşük** | **Kapatıldı** (8 Ara) — önlemler gerçek veritabanıyla ve detay sayfası tarayıcı testleriyle (UI-16…25, MOB-06) doğrulandı |
 
 **Puanlama yaklaşımı:** Puanlar riskin **önlem alınmamış hâli** için verilmiştir (doğal risk). Alınan önlemlerin etkisi her riskin sonundaki "Kalan risk" bölümünde ayrıca değerlendirilmiştir. Eşikler rehberdeki proje içi ölçeğe göredir (0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek).
 
@@ -197,14 +197,14 @@ Orta seviyede kalmasının nedeni Kübra'nın kodunda değil, ekip kararlarında
 | D — Discoverability | 8 | 5 | Detay sayfası herkese açık olduğundan hatalar hâlâ kolay fark edilir. |
 | **Skor** | **6,8** | **3,4** | (4 + 3 + 2 + 3 + 5) / 5 = 17 / 5 = **3,4 → Düşük** |
 
-Risk 6, detay sayfasının tarayıcı turu (UI-16…25) tamamlanınca kapatılabilir.
+Detay sayfasının tarayıcı turu (UI-16…25) ve mobil testi (MOB-06) 8 Aralık 2026'da geçti; **Risk 6 kapatıldı.** Kalan kısıtlar (saat dilimi, kaynak veri doğruluğu) izlenmeye devam eder.
 
 ## Takip
 
 | Ne zaman | Yapılacak |
 |---|---|
 | ~~Backend yazıldığında~~ | ✅ 8 Aralık 2026: önlemler uygulandı, uçtan uca test edildi, iki risk yeniden puanlandı |
-| Detay sayfası tarayıcı turu bittiğinde | Risk 6'nın kapatılması |
+| ~~Detay sayfası tarayıcı turu bittiğinde~~ | ✅ 8 Aralık 2026: Risk 6 kapatıldı |
 | Yağız tür alanlarını sınırlandırdığında / il-ilçe kararı verildiğinde | Risk 5'in yeniden puanlanması (Düşük beklenir) |
 | Ekip sunucusunda (gerçek PostgreSQL) bağlantı satırları eklendiğinde | Kısa duman testi |
 | Her değerlendirmede | Bu belgedeki tarih, sürüm ve durum sütunlarının güncellenmesi |

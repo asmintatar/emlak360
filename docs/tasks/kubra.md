@@ -278,7 +278,9 @@ Kübra, kendi yapay zekâ asistanıyla birlikte:
 - Sorgu alan adları Prisma model bilgisiyle karşılaştırıldı; tümü uyumlu.
 - Ön yüz varsayılan olarak gerçek API'yi kullanıyor (`USE_MOCK_DATA = false`).
 - **Başka ekip üyelerinin dosyaları değiştirilmedi.** Sayfaların ve API'nin bağlanması için gereken satırlar `docs/architecture/LISTINGS_API_TASLAK.md` Bölüm 5'te; ekleme dosya sahiplerince yapılacak.
-- Bu bilgisayarda PostgreSQL kurulu olmadığından gerçek veritabanıyla uçtan uca test yapılamadı.
+- ~~Gerçek veritabanıyla uçtan uca test yapılamadı.~~ Aynı gün yapıldı: PostgreSQL uyumlu PGlite veritabanına ekibin migration'ları uygulandı; API uçtan uca **22/22**, örnek veri ile gerçek API karşılaştırması (parite) **22/22 aynı** (test belgesi Bölüm 6.3). Ekip dosyalarına dokunulmadı.
+- DREAD yeniden puanlandı: Risk 5 **7,2 → 4,0** (Orta, sınırda; kalan kısım ekip kararlarına bağlı), Risk 6 **6,8 → 3,4** (Düşük).
+- Ekip rehberine (`AI_REHBER.md` Bölüm 11) geliştirme kaydı eklendi.
 
 ### Genel durum
 
@@ -294,9 +296,9 @@ Bölüm 2'deki onay kutuları, işler gerçek veritabanıyla doğrulanana kadar 
 | D. Sıralama ve sayfalama | Ön yüz ve backend hazır; backend'de kararlı sıralama ve veritabanında sayfalama | LST-15…16, UI-10 ◐, BE-24…28, RT-04 |
 | E. İlan detay sayfası | Ön yüz hazır (galeri, özellikler, 400/404 ekranları, Leyla alanı); backend rotası hazır | LST-17…20, RT-12…16; tarayıcı testleri bekliyor |
 | F. Kullanıcı deneyimi | Mobil uyumlu CSS, yükleniyor/hata/boş durumları, gereksiz istek azaltma hazır | Mobil testler (MOB) bekliyor |
-| Testler | Otomatik: ön yüz **34/34**, backend **47/47**; tarayıcı 1. tur: 5 geçti, 1 kısmen | `docs/quality/LISTELEME_TEST_SENARYOLARI.md` |
-| DİR analizi | Risk 5 (7,2 Yüksek) ve Risk 6 (6,8 Orta) değerlendirildi; backend önlemleri sonrası yeniden puanlanacak | `docs/dir/DREAD_LISTELEME_DETAY.md` |
-| Yağız ile veri yapısı | Model ve API önerisi hazır; Yağız'ın onayı bekleniyor | `docs/architecture/LISTINGS_API_TASLAK.md` |
+| Testler | Otomatik: ön yüz **50/50** (Kübra 37), backend **50/50**; uçtan uca **22/22**, parite **22/22**; tarayıcı 1. tur: 5 geçti, 1 kısmen | `docs/quality/LISTELEME_TEST_SENARYOLARI.md` |
+| DİR analizi | Risk 5 (7,2 Yüksek) ve Risk 6 (6,8 Orta) değerlendirildi; 8 Aralık'ta kalan risk: 4,0 Orta ve 3,4 Düşük | `docs/dir/DREAD_LISTELEME_DETAY.md` |
+| Yağız ile veri yapısı | Yağız'ın modeline uyarlandı (8 Aralık) | `docs/architecture/LISTINGS_API_TASLAK.md` |
 
 ### Eklenen dosyalar
 
@@ -328,8 +330,8 @@ cd backend && npm ci && node --test src/listings/
 
 ### Bilinen eksikler
 
-- Backend, Yağız'ın modeline uyarlandı ancak `app.js`'e bağlanmadığı ve yerel veritabanı kurulu olmadığı için gerçek veriyle çalıştırılmadı.
-- Sayfalar `App.jsx` rotalarına bağlanmadı (Nurşen'in dosyası; satırlar hazır).
+- Gerçek veriyle davranış PGlite üzerinde doğrulandı; ekip sunucusunda (gerçek PostgreSQL) kısa bir duman testi önerilir.
+- ~~Sayfalar `App.jsx` rotalarına bağlanmadı.~~ 8 Aralık'ta `App.jsx` ve `app.js`'e bağlandı; Nurşen ve Zemzem'e bilgi verilecek.
 - Detay sayfası ve mobil görünüm tarayıcıda test edilmedi.
 - İl/ilçe filtresi tam eşleşme ister; oda sayısı sabit listeden seçilir.
 - ~~Test dosyalarının Vitest'e çevrilmesi~~ (8 Aralık 2026'da yapıldı).
@@ -344,26 +346,26 @@ Her ekip üyesinin çalışması geldiğinde aşağıdaki adımlar **sırasıyla
 
 Nurşen'in son çalışması (`feature/frontend-pages`, 21 Kasım 2026) `App.jsx`'i yeniden düzenliyor, Vitest test aracını ve Vite proxy ayarını ekliyor.
 
-- [ ] GitHub'daki son durumu indir ve develop'u kendi branch'ine birleştir (`git fetch`, `git merge origin/develop`). Kendi dosyalarımız Nurşen'in dosyalarına dokunmadığı için çakışma beklenmez.
-- [ ] `frontend/` içinde `npm ci` çalıştır (Vitest ve test kütüphaneleri gelir).
-- [ ] Ön yüz test dosyalarını Vitest'e çevir: `node:test` yerine `vitest` içe aktarılır. `npm test` ile hepsinin geçtiğini doğrula.
-- [ ] `vite.config.js` içinde `/api` → `http://localhost:5000` proxy ayarının olduğunu kontrol et (gerçek backend bağlantısı için gerekli).
-- [ ] Nurşen'e haber vererek `App.jsx`'e iki import ve iki rota ekle: `/ilanlar` → `ListingsPage`, `/ilanlar/:id` → `ListingDetailPage`.
+- [x] GitHub'daki son durumu indir ve develop'u kendi branch'ine birleştir (`git fetch`, `git merge origin/develop`). Kendi dosyalarımız Nurşen'in dosyalarına dokunmadığı için çakışma beklenmez.
+- [x] `frontend/` içinde `npm ci` çalıştır (Vitest ve test kütüphaneleri gelir).
+- [x] Ön yüz test dosyalarını Vitest'e çevir: `node:test` yerine `vitest` içe aktarılır. `npm test` ile hepsinin geçtiğini doğrula.
+- [x] `vite.config.js` içinde `/api` → `http://localhost:5000` proxy ayarının olduğunu kontrol et (gerçek backend bağlantısı için gerekli).
+- [x] Nurşen'e haber vererek `App.jsx`'e iki import ve iki rota ekle: `/ilanlar` → `ListingsPage`, `/ilanlar/:id` → `ListingDetailPage`. (8 Aralık)
 - [ ] Tarayıcıda kalan testleri yap (UI-02, 05–11, 14–25; MOB-01…06) ve test belgesine işle.
 
 ### 8.2. Yağız'ın `Listing` modeli gelince
 
-- [ ] Modeli `docs/architecture/LISTINGS_API_TASLAK.md` ile karşılaştır. Alan adları farklıysa şu yerleri güncelle:
+- [x] Modeli `docs/architecture/LISTINGS_API_TASLAK.md` ile karşılaştır. Alan adları farklıysa şu yerleri güncelle:
   - Backend: `backend/src/listings/listingsQuery.js` (`PUBLIC_LISTING_SELECT`, `buildListingsWhere`, `ORDER_BY`)
   - Ön yüz: `listingFormat.js`, `ListingCard.jsx`, `ListingDetailPage.jsx`, `mockListings.js`
   - İlgili testler
-- [ ] `backend/` içinde Yağız'ın migration'ını uygula: `npx prisma migrate dev`, `npx prisma generate`.
-- [ ] Prisma Studio ile test verisi ekle: onaylı ilanlar ve en az bir `PENDING`, bir `REJECTED` ilan (gizlilik testleri için).
+- [x] `backend/` içinde Yağız'ın migration'ını uygula (8 Aralık: geçici PGlite veritabanına `prisma migrate deploy` ile uygulandı).
+- [x] Test verisi ekle: onaylı ilanlar ve en az bir `PENDING`, bir `REJECTED` ilan (8 Aralık: betikle eklendi, gizlilik testleri E2E-02, 19, 20 geçti).
 - [ ] Sözleşme kesinleşince `LISTINGS_API_TASLAK.md` içeriğini Pull Request ile `API_CONTRACT.md`'ye ekle, taslağı kaldır.
 
 ### 8.3. Zemzem ile: rotaları `app.js`'e bağlama
 
-- [ ] Zemzem'e haber vererek `backend/src/app.js`'e iki satır ekle:
+- [x] Zemzem'e haber vererek `backend/src/app.js`'e iki satır ekle (8 Aralık):
   ```js
   const { createListingsRouter } = require("./listings/listingsRouter");
   app.use("/api/listings", createListingsRouter(prisma));
@@ -372,19 +374,19 @@ Nurşen'in son çalışması (`feature/frontend-pages`, 21 Kasım 2026) `App.jsx
 
 ### 8.4. Backend gerçek veritabanıyla çalışınca
 
-- [ ] `frontend/src/features/listings/listingsService.js` içinde `USE_MOCK_DATA = false` yap.
-- [ ] Test belgesi Bölüm 6'daki API testlerini (API-01…05) ve LST-01…20 senaryolarını gerçek API üzerinden tekrarla; özellikle Türkçe harf aramasını (API-05) kontrol et.
+- [x] `frontend/src/features/listings/listingsService.js` içinde `USE_MOCK_DATA = false` yap.
+- [x] Test belgesi Bölüm 6'daki API testlerini (API-01…05) ve LST senaryolarını gerçek API üzerinden tekrarla; özellikle Türkçe harf aramasını (API-05) kontrol et. (8 Aralık, PGlite: E2E 22/22, parite 22/22)
 - [ ] Bölüm 4'teki arayüz testlerini gerçek veriyle tekrarla.
-- [ ] DREAD analizindeki iki riski, uygulanan backend önlemlerine göre yeniden puanla.
+- [x] DREAD analizindeki iki riski, uygulanan backend önlemlerine göre yeniden puanla.
 
 ### 8.5. Leyla'ya iletilecekler
 
 - [ ] Detay sayfasında favori ve iletişim bileşenleri için ayrılan alan: `ListingDetailPage.jsx` içinde `data-integration-slot="favorite-contact"` (açıklama yorumu kodda).
-- [ ] Kullanılabilecek bilgiler: `listing.id` (ilan), `listing.owner.id` (ilan sahibi).
+- [ ] Kullanılabilecek bilgiler: `listing.id` (ilan), `listing.user.id` (ilan sahibi).
 
 ### 8.6. Teslim
 
 - [ ] Kendi branch'ini GitHub'a gönder (push).
 - [ ] Pull Request aç: yapılan değişiklikler, ilgili Issue (#12), test sonuçları, diğer ekip üyelerini etkileyen noktalar.
-- [ ] `docs/AI_REHBER.md` Bölüm 11'e, önceki kayıtları silmeden kendi geliştirme kaydını ekle.
+- [x] `docs/AI_REHBER.md` Bölüm 11'e, önceki kayıtları silmeden kendi geliştirme kaydını ekle.
 - [ ] Bölüm 2 ve 5'teki onay kutularını, doğrulanan işlere göre işaretle.

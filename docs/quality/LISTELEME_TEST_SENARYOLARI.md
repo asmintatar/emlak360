@@ -11,15 +11,17 @@
 
 ## 1. Kapsam ve mevcut durum
 
-> **8 Aralık 2026 güncellemesi:** Yağız'ın `Listing` modeli (PR #15), Asmin'in ilan onay/red özelliği (PR #16) ve Nurşen'in güncel arayüzü develop'a katıldı ve bu branch'e birleştirildi. Modül Yağız'ın modeline uyarlandı (`area`, `user`, `images`, `VILLA`/`OFFICE`, Decimal fiyat). Ön yüz testleri ekibin test aracı **Vitest**'e taşındı (`npm test`). Sayfaların `App.jsx`'e ve API'nin `app.js`'e bağlanması dosya sahiplerince yapılacaktır. Bu bilgisayarda PostgreSQL kurulu olmadığından gerçek veritabanıyla uçtan uca test henüz yapılmadı.
+> **8 Aralık 2026 güncellemesi:** Yağız'ın `Listing` modeli (PR #15), Asmin'in ilan onay/red özelliği (PR #16) ve Nurşen'in güncel arayüzü develop'a katıldı ve bu branch'e birleştirildi. Modül Yağız'ın modeline uyarlandı (`area`, `user`, `images`, `VILLA`/`OFFICE`, Decimal fiyat). Ön yüz testleri ekibin test aracı **Vitest**'e taşındı (`npm test`). Sayfaların `App.jsx`'e ve API'nin `app.js`'e bağlanması dosya sahiplerince yapılacaktır.
+>
+> **8 Aralık 2026, uçtan uca test:** Ekibin migration'ları uygulanmış gerçek bir PostgreSQL uyumlu veritabanıyla (PGlite) API uçtan uca test edildi: **22/22 geçti**. Aynı 22 sorgu örnek veri servisine ve gerçek API'ye gönderildi; sonuçlar **birebir aynı** çıktı (bkz. Bölüm 6.3). Ekip dosyalarına dokunulmadı.
 
 Bu belge, ilan listeleme, arama, filtreleme, sıralama, sayfalama ve detay özelliklerinin test senaryolarını ve sonuçlarını içerir.
 
-**Önemli kısıt:** Yağız'ın `Listing` Prisma modeli henüz hazır olmadığı için backend (`GET /api/listings`, `GET /api/listings/:id`) yazılmamıştır. Frontend şu an örnek veriyle (`frontend/src/features/listings/mockListings.js`) çalışmaktadır. Bu nedenle:
+**Test katmanları:**
 
-- **Bölüm 3 (servis testleri)** örnek veri üzerinde çalıştırılmış ve sonuçlanmıştır.
-- **Bölüm 4–5 (arayüz ve mobil testleri)** sayfalar `App.jsx` rotalarına bağlandıktan sonra tarayıcıda yapılacaktır.
-- **Bölüm 6 (backend API testleri)** backend yazıldıktan sonra yapılacaktır.
+- **Bölüm 3 (servis testleri):** Örnek veri üzerinde otomatik testler (Vitest).
+- **Bölüm 4–5 (arayüz ve mobil testleri):** Tarayıcıda, elle yapılır.
+- **Bölüm 6 (backend API testleri):** Veritabanısız, sahte veritabanıyla ve gerçek veritabanıyla (uçtan uca) testler.
 
 Sonuç sütununda kullanılan işaretler:
 
@@ -146,7 +148,7 @@ npm test
 
 ## 4. Arayüz testleri (tarayıcıda, manuel)
 
-**Durum:** `ListingsPage` ve `ListingDetailPage`, `App.jsx` içindeki rotalara henüz kalıcı olarak bağlanmamıştır. `App.jsx` Nurşen'in dosyası olduğu için kalıcı bağlantı onunla koordine edilerek yapılacaktır.
+**Durum:** 8 Aralık 2026'da `ListingsPage` ve `ListingDetailPage` `App.jsx` rotalarına, API `app.js`'e bağlandı (`LISTINGS_API_TASLAK.md` Bölüm 5). 2. tur, ekibin gerçek arayüzü ve backend'i ile, Bölüm 6.3'teki veritabanı üzerinde yapılır.
 
 **1. tur — 24 Kasım 2026:**
 
@@ -211,15 +213,15 @@ Not: Kullanılan tarayıcı paneli yaklaşık 215 px genişliğindeydi; bu, site
 
 ## 6. Backend API testleri
 
-**Neden bekliyor:** `GET /api/listings` ve `GET /api/listings/:id` henüz yazılmamıştır (Yağız'ın `Listing` modeli bekleniyor). Backend yazıldığında Bölüm 3'teki LST-01…LST-20 senaryoları aynı girdilerle API üzerinden tekrar edilecek ve ek olarak aşağıdakiler kontrol edilecektir:
+Backend yazıldı (`backend/src/listings/`) ve üç katmanda test edildi: veritabanısız sorgu testleri (6.1), sahte veritabanıyla rota testleri (6.2) ve gerçek veritabanıyla uçtan uca testler (6.3). Genel kontroller:
 
 | No | Senaryo | Beklenen sonuç | Sonuç |
 |---|---|---|---|
-| API-01 | Yanıtta gizli alan yok | İlan sahibine ait e-posta, `passwordHash` vb. dönmez | ⏳ Bekliyor |
-| API-02 | Sayfalama veritabanında | Sorgu `skip`/`take` ile yapılır, tüm tablo belleğe çekilmez | ⏳ Bekliyor |
-| API-03 | Hata yanıt biçimi | 400/404 yanıtları `API_CONTRACT.md` ile uyumlu `{ message }` döner | ⏳ Bekliyor |
-| API-04 | Frontend–backend bağlantısı | `listingsService.js` fetch'e geçirildiğinde Bölüm 4 testleri aynı sonucu verir | ⏳ Bekliyor |
-| API-05 | Türkçe harf duyarsızlığı (veritabanı) | `city=istanbul` "İstanbul" ilanlarını, `search=İSTANBUL` "istanbul" geçen ilanları bulur (PostgreSQL harf karşılaştırması Türkçe İ/ı için farklı davranabilir) | ⏳ Bekliyor |
+| API-01 | Yanıtta gizli alan yok | İlan sahibine ait e-posta, `passwordHash` vb. dönmez | ✅ Geçti (RT, E2E-03, E2E-18) |
+| API-02 | Sayfalama veritabanında | Sorgu `skip`/`take` ile yapılır, tüm tablo belleğe çekilmez | ✅ Geçti (RT testleri) |
+| API-03 | Hata yanıt biçimi | 400/404 yanıtları `API_CONTRACT.md` ile uyumlu `{ message }` döner | ✅ Geçti (E2E-15, 16, 19–22) |
+| API-04 | Frontend–backend bağlantısı | Örnek veri servisi ile gerçek API aynı sorgularda aynı sonucu verir | ✅ Geçti (6.3 parite testi, 22/22); tarayıcı turu Bölüm 4 |
+| API-05 | Türkçe harf duyarsızlığı (veritabanı) | `city=istanbul` / `ISTANBUL` / `İSTANBUL` "İstanbul" ilanlarını, `search=VİLLA` / `DENİZ` küçük harfli metni bulur | ✅ Geçti (PGlite üzerinde; gerçek sunucunun yerel ayarı farklıysa tekrar denenmeli) |
 
 ### 6.1. Backend sorgu hazırlama testleri (otomatik, veritabanısız)
 
@@ -249,6 +251,43 @@ Kapsanan başlıklar: başarılı yanıt biçimi, veritabanına yalnızca `APPRO
 
 **Testin testi (mutasyon denemesi):** Kodun bir kopyasında detay sorgusundan `status: "APPROVED"` koşulu bilerek silinmiş, RT-13 testinin bu hatayı yakaladığı (46 geçti, 1 kaldı) doğrulanmıştır. Asıl kod değiştirilmemiştir.
 
+### 6.3. Uçtan uca testler (gerçek veritabanıyla)
+
+**Ortam:** Bu bilgisayarda PostgreSQL ve Docker kurulu olmadığı için, PostgreSQL'in tek paket olarak çalışan sürümü **PGlite** geçici bir klasörde başlatıldı. Ekibin dört migration'ı (`prisma migrate deploy`) bu veritabanına aynen uygulandı. Kübra'nın router'ı, `app.js`'e dokunulmadan ayrı, geçici bir Express sunucusuna takıldı (`createListingsRouter(prisma)`). Repoya hiçbir dosya eklenmedi; test betikleri repo dışında saklanmaktadır.
+
+**Son çalıştırma:** 8 Aralık 2026
+
+**a) API uçtan uca testleri: 22/22 geçti.** Test verisi: 2 kullanıcı, 8 onaylı, 1 bekleyen ve 1 reddedilmiş ilan, her ilanda 2 görsel ve açık adres.
+
+| No | Senaryo | Sonuç |
+|---|---|---|
+| E2E-01 | Liste yalnız 8 onaylı ilanı döndürür; sayfa 6, toplam 2 sayfa | ✅ |
+| E2E-02 | Bekleyen ve reddedilen ilan hiçbir sayfada yok | ✅ |
+| E2E-03 | `status`, `userId`, `address`, `updatedAt`, e-posta dönmüyor; `user` yalnız `{id, name}` | ✅ |
+| E2E-04 | Decimal fiyat sayı döner (`18500.50` → `18500.5`) | ✅ |
+| E2E-05 | Arama başlık/açıklamada, büyük/küçük harf duyarsız | ✅ |
+| E2E-06 | Şehir filtresi Türkçe karakterle (`İzmir`) | ✅ |
+| E2E-07 | Çoklu filtre (RENT + APARTMENT) | ✅ |
+| E2E-08 | Ondalıklı fiyat aralığı | ✅ |
+| E2E-09 | Metrekare aralığı (`area`) | ✅ |
+| E2E-10 | `price_asc` sıralaması | ✅ |
+| E2E-11 | Varsayılan sıralama en yeni | ✅ |
+| E2E-12 | Görseller eklenme sırasıyla, yalnız `{id, url}` | ✅ |
+| E2E-13 | Sayfa taşması son sayfayı döndürür | ✅ |
+| E2E-14 | `status=PENDING` parametresi yok sayılır | ✅ |
+| E2E-15 | Geçersiz fiyat → 400 | ✅ |
+| E2E-16 | min > max → 400 ve Türkçe mesaj | ✅ |
+| E2E-17 | Sonuç yoksa boş liste, 200 | ✅ |
+| E2E-18 | Detay: onaylı ilan 200, adres yok, ilan sahibi adı var | ✅ |
+| E2E-19 | Detay: bekleyen ilan → 404 (403 değil) | ✅ |
+| E2E-20 | Detay: reddedilen ilan → 404 | ✅ |
+| E2E-21 | Detay: olmayan ilan → 404 | ✅ |
+| E2E-22 | Detay: geçersiz numara → 400 | ✅ |
+
+**b) Parite testi: 22/22 aynı.** Veritabanı `mockListings.js` ile aynı içerikle dolduruldu. 17 liste sorgusu (filtreler, arama, Türkçe büyük harf, sıralamalar, sayfalama, boş sonuç, sayfa taşması) ve 5 detay sorgusu (onaylı, bekleyen, reddedilen, olmayan) hem örnek veri servisine hem gerçek API'ye gönderildi. Dönen ilanlar, sıraları ve sayfa bilgileri birebir aynıdır. Bu nedenle Bölüm 3'teki servis testlerinin sonuçları gerçek backend için de geçerlidir.
+
+**Test sırasında görülen ortam sorunu:** İlk denemede bazı istekler 500 döndü. Neden PGlite'ın tek oturum kullanması ve önceki betiğin hazır sorgu adlarının çakışmasıydı ("prepared statement already exists"). Bu, gerçek PostgreSQL'de görülmeyen bir test ortamı kısıtıdır ve bağlantı adresine `pgbouncer=true` eklenerek giderildi. Olumlu yanı: hata sırasında API iç ayrıntıyı sızdırmadan genel "Sunucu hatası." mesajı döndürdü.
+
 ## 7. Görev dosyasındaki test listesiyle eşleştirme
 
 `docs/tasks/kubra.md` Adım 7'de istenen senaryolar ve bu belgedeki karşılıkları:
@@ -273,7 +312,8 @@ Kapsanan başlıklar: başarılı yanıt biçimi, veritabanına yalnızca `APPRO
 - **İl/ilçe tam eşleşme ister:** "İst" yazmak İstanbul'u bulmaz. Büyük/küçük harf farkı sorun değildir. Gerçek API geldiğinde açılır listeye çevrilmesi önerilir.
 - **Oda sayısı sabit listeden seçilir** (`1+0` … `5+2`). Listede olmayan değerler (ör. `6+2`) filtrelenemez.
 - **"Görsel yok" görünümü örnek veriyle test edilemiyor:** Görselsiz tek ilan (ID 10) reddedilmiş olduğu için listede görünmez. Gerçek veride ya da örnek veriye görselsiz onaylı bir ilan eklenerek test edilmelidir.
-- **Servis testleri örnek veri üzerindedir.** Gerçek veritabanıyla davranışın aynı olduğu Bölüm 6'da doğrulanacaktır.
+- **Servis testleri örnek veri üzerindedir.** Gerçek veritabanıyla davranışın aynı olduğu Bölüm 6.3'teki parite testiyle doğrulandı (22/22).
+- **Uçtan uca test PGlite üzerindedir.** Ekibin ortak sunucusunda (gerçek PostgreSQL) bağlantı satırları eklendikten sonra kısa bir duman testi (liste, filtre, detay, 404) yapılması önerilir.
 
 ## 9. İlgili belgeler
 

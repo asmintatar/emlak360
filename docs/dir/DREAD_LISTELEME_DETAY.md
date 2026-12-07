@@ -13,10 +13,10 @@ Bu belge, `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 5** ve **Risk 6**'yı değ
 
 ## Özet
 
-| No | Risk | D | R | E | A | D | DİR skoru | Seviye | Durum |
-|---|---|---:|---:|---:|---:|---:|---:|---|---|
-| 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | Açık — frontend ve backend önlemleri kodlandı ve test edildi; API `app.js`'e bağlanıp gerçek veriyle test edilince yeniden puanlanacak |
-| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | Açık — frontend ve backend önlemleri kodlandı ve test edildi; API `app.js`'e bağlanıp gerçek veriyle test edilince yeniden puanlanacak |
+| No | Risk | D | R | E | A | D | DİR skoru | Seviye | Kalan risk (8 Ara) | Durum |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| 5 | Arama ve filtreleme işlemlerinde hatalı veri işleme | 6 | 8 | 7 | 8 | 7 | **7,2** | Yüksek | **4,0 — Orta** (sınırda) | Azaltıldı — önlemler gerçek veritabanıyla doğrulandı; kalan kısım ekip kararlarına bağlı (serbest metin türler, il/ilçe tam eşleşme) |
+| 6 | İlan detay bilgilerinin eksik veya hatalı gösterilmesi | 7 | 7 | 6 | 6 | 8 | **6,8** | Orta | **3,4 — Düşük** | Azaltıldı — önlemler gerçek veritabanıyla doğrulandı; detay sayfası tarayıcı turu sonrası kapatılabilir |
 
 **Puanlama yaklaşımı:** Puanlar riskin **önlem alınmamış hâli** için verilmiştir (doğal risk). Alınan önlemlerin etkisi her riskin sonundaki "Kalan risk" bölümünde ayrıca değerlendirilmiştir. Eşikler rehberdeki proje içi ölçeğe göredir (0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek).
 
@@ -156,12 +156,57 @@ Yağız'ın `Listing` modeli develop'a katıldı ve listeleme API'si bu modele u
 - `price` alanı `Decimal` olduğu için JSON'da metin olarak döner. Dönüştürülmeseydi ön yüzde fiyat yerine "Fiyat belirtilmemiş" görünecekti (Risk 6). API fiyatı sayıya çevirir (BE-32, RT-06b); ön yüz de metin fiyatı işleyebilir (LST-23).
 - `propertyType` ve `listingType` modelde serbest metindir. Form dışı bir değerle kaydedilen ilan filtrelerle bulunamaz (Risk 5: eksik ilan gösterimi). Değerlerin sınırlandırılması Yağız'a önerildi.
 
+## 8 Aralık 2026 — Uçtan uca doğrulama ve yeniden puanlama
+
+API, ekibin migration'ları uygulanmış PostgreSQL uyumlu bir veritabanıyla (PGlite) uçtan uca test edildi (`LISTELEME_TEST_SENARYOLARI.md` Bölüm 6.3):
+
+| Önlem | Gerçek veritabanı kanıtı |
+|---|---|
+| Yalnız onaylı ilanların listelenmesi; `status` parametresinin yok sayılması | E2E-01, E2E-02, E2E-14 |
+| Onaysız/reddedilmiş ilanda 404 (403 değil) | E2E-19, E2E-20 |
+| Geçersiz girdinin 400 ile reddedilmesi | E2E-15, E2E-16, E2E-22 |
+| Gizli alanların (adres, e-posta, `userId`, `status`) dönmemesi | E2E-03, E2E-18 |
+| Decimal fiyatın doğru sayıya çevrilmesi | E2E-04 |
+| Türkçe büyük/küçük harf duyarsız arama ve filtre | E2E-05, E2E-06, API-05 |
+| Veritabanı hatasında iç ayrıntı sızdırılmaması | Test sırasında oluşan gerçek 500 hatasında yalnız "Sunucu hatası." döndü |
+| Örnek veriyle yapılan testlerin gerçek veriye geçerliliği | Parite testi: 22 sorguda örnek veri ve gerçek API birebir aynı |
+
+Puanlar, önlemler uygulandıktan sonra **kalan risk** için yeniden verilmiştir. Doğal risk puanları (yukarıdaki tablolar) değiştirilmemiştir.
+
+**Risk 5: kalan risk**
+
+| Kriter | Önce | Sonra | Gerekçe |
+|---|---:|---:|---|
+| D — Damage | 6 | 4 | En ağır sonuç olan onaysız ilan sızıntısı veritabanı sorgusunda zorunlu koşulla engellendi. Kalan zarar, bazı ilanların filtrede görünmemesidir. |
+| R — Reproducibility | 8 | 4 | Filtre mantığı 33 + 17 + 22 otomatik testle korunuyor. Kalan hata yalnız form dışı türle kaydedilmiş ilanlarda tekrar eder. |
+| E — Exploitability | 7 | 3 | URL ile yapılan bozuk/aşırı/tekrarlı girdiler sunucuda reddediliyor (400); `status` parametresi yok sayılıyor. |
+| A — Affected Users | 8 | 4 | Kalan sorun tüm listeyi değil, yalnız serbest metin türle kaydedilmiş ilanları ve "İst" gibi kısmi il arayanları etkiler. |
+| D — Discoverability | 7 | 5 | "Eksik ilan" türü hata kullanıcı tarafından fark edilmeyebilir; bu nedenle fazla düşürülmedi. |
+| **Skor** | **7,2** | **4,0** | (4 + 4 + 3 + 4 + 5) / 5 = 20 / 5 = **4,0 → Orta (sınırda)** |
+
+Orta seviyede kalmasının nedeni Kübra'nın kodunda değil, ekip kararlarında: `propertyType`/`listingType` alanlarının sınırlandırılması (Yağız'a önerildi) ve il/ilçe için açılır liste kararı. Bu iki konu çözülürse skor Düşük seviyeye iner.
+
+**Risk 6: kalan risk**
+
+| Kriter | Önce | Sonra | Gerekçe |
+|---|---:|---:|---|
+| D — Damage | 7 | 4 | Kişisel veri (e-posta, açık adres) yanıta hiç girmiyor; fiyat dönüşümü doğrulandı. Kalan zarar, ilan sahibinin yanlış girdiği bilginin gösterilmesidir. |
+| R — Reproducibility | 7 | 3 | Ortak biçimlendirme fonksiyonları ve detay testleri (LST-17…25, E2E-18…22) ile korunuyor. |
+| E — Exploitability | 6 | 2 | Numara tahminiyle gizli ilana erişim 404 ile engellendi; "var ama gizli" bilgisi de sızmıyor. |
+| A — Affected Users | 6 | 3 | Kalan sorunlar (saat dilimi, kaynak veri hatası) tek tek ilanları etkiler. |
+| D — Discoverability | 8 | 5 | Detay sayfası herkese açık olduğundan hatalar hâlâ kolay fark edilir. |
+| **Skor** | **6,8** | **3,4** | (4 + 3 + 2 + 3 + 5) / 5 = 17 / 5 = **3,4 → Düşük** |
+
+Risk 6, detay sayfasının tarayıcı turu (UI-16…25) tamamlanınca kapatılabilir.
+
 ## Takip
 
 | Ne zaman | Yapılacak |
 |---|---|
-| Sayfalar `App.jsx`'e bağlandığında (Nurşen ile) | UI ve MOB testlerinin yapılması, "⏳" işaretli önlemlerin doğrulanması |
-| Backend yazıldığında (Yağız'ın `Listing` modelinden sonra) | Önerilen önlemlerin uygulanması, API testleri, **her iki riskin yeniden puanlanması** |
+| ~~Backend yazıldığında~~ | ✅ 8 Aralık 2026: önlemler uygulandı, uçtan uca test edildi, iki risk yeniden puanlandı |
+| Detay sayfası tarayıcı turu bittiğinde | Risk 6'nın kapatılması |
+| Yağız tür alanlarını sınırlandırdığında / il-ilçe kararı verildiğinde | Risk 5'in yeniden puanlanması (Düşük beklenir) |
+| Ekip sunucusunda (gerçek PostgreSQL) bağlantı satırları eklendiğinde | Kısa duman testi |
 | Her değerlendirmede | Bu belgedeki tarih, sürüm ve durum sütunlarının güncellenmesi |
 
 ## İlgili belgeler

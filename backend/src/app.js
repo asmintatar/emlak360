@@ -4,8 +4,20 @@ const argon2 = require("argon2");
 const { z } = require("zod");
 const crypto = require("node:crypto");
 const cookieParser = require("cookie-parser");
+const cors = require("cors");
 const app = express();
 const prisma = new PrismaClient();
+const allowedOrigin =
+  process.env.FRONTEND_URL || "http://localhost:5173";
+
+app.use(
+  cors({
+    origin: allowedOrigin,
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
 
 // JSON verilerini okuyabilmek için
 app.use(express.json());
@@ -310,6 +322,132 @@ app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
     });
   }
 });
+
+/* ========================================
+   ADMIN - ILAN DENETIMI
+======================================== */
+
+// Tum ilanlari durumlarina gore listeleme
+app.get(
+  "/api/admin/listings",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const status = req.query.status;
+
+      if (
+        status &&
+        !["PENDING", "APPROVED", "REJECTED"].includes(status)
+      ) {
+        return res.status(400).json({
+          message: "Gecersiz ilan durumu.",
+        });
+      }
+
+      const listings = await prisma.listing.findMany({
+        where: status ? { status } : {},
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          images: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      return res.json({ listings });
+    } catch (error) {
+      console.error("Admin ilan listeleme hatasi:", error);
+      return res.status(500).json({
+        message: "Ilanlar getirilemedi.",
+      });
+    }
+  }
+);
+
+// Ilani onaylama
+app.patch(
+  "/api/admin/listings/:id/approve",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+          message: "Gecersiz ilan ID.",
+        });
+      }
+
+      const result = await prisma.listing.updateMany({
+        where: { id, status: "PENDING" },
+        data: { status: "APPROVED" },
+      });
+
+      if (result.count === 0) {
+        return res.status(409).json({
+          message: "Ilan bulunamadi veya artik onay beklemiyor.",
+        });
+      }
+
+      return res.json({
+        message: "Ilan onaylandi.",
+      });
+    } catch (error) {
+      console.error("Ilan onaylama hatasi:", error);
+      return res.status(500).json({
+        message: "Ilan onaylanamadi.",
+      });
+    }
+  }
+);
+
+// Ilani reddetme
+app.patch(
+  "/api/admin/listings/:id/reject",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+          message: "Gecersiz ilan ID.",
+        });
+      }
+
+      const result = await prisma.listing.updateMany({
+        where: { id, status: "PENDING" },
+        data: { status: "REJECTED" },
+      });
+
+      if (result.count === 0) {
+        return res.status(409).json({
+          message: "Ilan bulunamadi veya artik onay beklemiyor.",
+        });
+      }
+
+      return res.json({
+        message: "Ilan reddedildi.",
+      });
+    } catch (error) {
+      console.error("Ilan reddetme hatasi:", error);
+      return res.status(500).json({
+        message: "Ilan reddedilemedi.",
+      });
+    }
+  }
+);
+
 // =====================================
 // PROFİL GÜNCELLEME
 // =====================================
@@ -423,6 +561,564 @@ app.patch("/api/users/password", requireAuth, async (req, res) => {
     });
   }
 });
+// İlan oluşturma veri doğrulama şeması
+const createListingSchema = z.object({
+  title: z.string().trim().min(5).max(150),
+  description: z.string().trim().min(10).max(5000),
+  price: z.number().positive().max(9999999999999.99),
+  listingType: z.string().trim().min(1),
+  propertyType: z.string().trim().min(1),
+  city: z.string().trim().min(1),
+  district: z.string().trim().min(1),
+  address: z.string().trim().optional(),
+  area: z.number().positive().finite(),
+  roomCount: z.string().trim().optional(),
+}).strict();
+
+// Yeni ilan oluşturma
+app.post("/api/listings", requireAuth, async (req, res) => {
+  try {
+    const result = createListingSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        message: "İlan bilgileri geçersiz.",
+        errors: result.error.flatten(),
+      });
+    }
+
+    const listing = await prisma.listing.create({
+      data: {
+        ...result.data,
+        userId: req.user.id,
+        status: "PENDING",
+      },
+    });
+
+    return res.status(201).json({
+      message: "İlan başarıyla oluşturuldu.",
+      listing,
+    });
+  } catch (error) {
+    console.error("İlan oluşturma hatası:", error);
+
+    return res.status(500).json({
+      message: "Sunucu hatası.",
+    });
+  }
+});
+
+// İlan güncelleme veri doğrulama şeması
+const updateListingSchema = createListingSchema.partial();
+
+// İlan ID kontrolü
+function parseListingId(value) {
+  if (!/^[1-9]\d*$/.test(value)) return null;
+
+  const id = Number(value);
+
+  return Number.isSafeInteger(id) && id <= 2147483647
+    ? id
+    : null;
+}
+
+// İlan düzenleme
+app.patch("/api/listings/:id", requireAuth, async (req, res) => {
+  try {
+    const id = parseListingId(req.params.id);
+
+    if (id === null) {
+      return res.status(400).json({
+        message: "Geçersiz ilan ID.",
+      });
+    }
+
+    const result = updateListingSchema.safeParse(req.body);
+
+    if (!result.success || Object.keys(result.data).length === 0) {
+      return res.status(400).json({
+        message: "Güncelleme bilgileri geçersiz.",
+      });
+    }
+
+    const listing = await prisma.listing.findUnique({
+      where: { id },
+    });
+
+    if (!listing) {
+      return res.status(404).json({
+        message: "İlan bulunamadı.",
+      });
+    }
+
+    if (listing.userId !== req.user.id) {
+      return res.status(403).json({
+        message: "Bu ilanı düzenleme yetkiniz yok.",
+      });
+    }
+
+    const updatedListing = await prisma.listing.update({
+      where: { id, userId: req.user.id },
+      data: {
+        ...result.data,
+        status: "PENDING",
+      },
+    });
+
+    return res.json({
+      message: "İlan başarıyla güncellendi.",
+      listing: updatedListing,
+    });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "İlan bulunamadı.",
+      });
+    }
+
+    console.error("İlan güncelleme hatası:", error);
+
+    return res.status(500).json({
+      message: "Sunucu hatası.",
+    });
+  }
+});
+
+// İlan silme
+app.delete("/api/listings/:id", requireAuth, async (req, res) => {
+  try {
+    const id = parseListingId(req.params.id);
+
+    if (id === null) {
+      return res.status(400).json({
+        message: "Geçersiz ilan ID.",
+      });
+    }
+
+    const listing = await prisma.listing.findUnique({
+      where: { id },
+    });
+
+    if (!listing) {
+      return res.status(404).json({
+        message: "İlan bulunamadı.",
+      });
+    }
+
+    if (listing.userId !== req.user.id) {
+      return res.status(403).json({
+        message: "Bu ilanı silme yetkiniz yok.",
+      });
+    }
+
+  const deletedListing = await prisma.listing.delete({
+  where: { id, userId: req.user.id },
+  include: { images: true },
+});
+
+await Promise.allSettled(
+  deletedListing.images.map(async (image) => {
+    const filePath = listingPath.join(
+      listingUploadDir,
+      listingPath.basename(image.url)
+    );
+
+    try {
+      await listingFs.promises.unlink(filePath);
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        console.error("Görsel temizleme hatası:", error);
+      }
+    }
+  })
+);
+
+    return res.json({
+      message: "İlan başarıyla silindi.",
+    });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "İlan bulunamadı.",
+      });
+    }
+
+    console.error("İlan silme hatası:", error);
+
+    return res.status(500).json({
+      message: "Sunucu hatası.",
+    });
+  }
+});
+
+// Kullanıcının kendi ilanlarını listeleme
+app.get("/api/users/me/listings", requireAuth, async (req, res) => {
+  try {
+    const listings = await prisma.listing.findMany({
+      include: {
+  images: true,
+},
+      where: {
+        userId: req.user.id,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return res.json({ listings });
+  } catch (error) {
+    console.error("İlan listeleme hatası:", error);
+
+    return res.status(500).json({
+      message: "Sunucu hatası.",
+    });
+  }
+});
+
+// İlan görselleri için dosya yükleme ayarları
+
+const listingMulter = require("multer");
+const listingFs = require("node:fs");
+const listingPath = require("node:path");
+const { randomUUID: imageUUID } = require("node:crypto");
+
+const listingUploadDir = listingPath.join(
+  __dirname,
+  "../uploads/listings"
+);
+
+listingFs.mkdirSync(listingUploadDir, {
+  recursive: true,
+});
+
+const listingUpload = listingMulter({
+  storage: listingMulter.memoryStorage(),
+
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 10,
+  },
+
+  fileFilter: (req, file, callback) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(
+        new Error("Sadece JPEG, PNG ve WebP yüklenebilir.")
+      );
+    }
+
+    callback(null, true);
+  },
+});
+
+function detectListingImageExtension(buffer) {
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) {
+    return ".jpg";
+  }
+
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    )
+  ) {
+    return ".png";
+  }
+
+  if (
+    buffer.length >= 12 &&
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return ".webp";
+  }
+
+  return null;
+}
+// İlana fotoğraf ekleme
+
+app.post(
+  "/api/listings/:id/images",
+  requireAuth,
+  async (req, res) => {
+    const id = parseListingId(req.params.id);
+
+    if (!id) {
+      return res.status(400).json({
+        message: "Geçersiz ilan numarası.",
+      });
+    }
+
+    try {
+      const listing = await prisma.listing.findUnique({
+        where: { id },
+      });
+
+      if (!listing) {
+        return res.status(404).json({
+          message: "İlan bulunamadı.",
+        });
+      }
+
+      if (listing.userId !== req.user.id) {
+        return res.status(403).json({
+          message: "Bu ilana fotoğraf ekleme yetkiniz yok.",
+        });
+      }
+
+      listingUpload.array("images", 10)(
+        req,
+        res,
+        async (error) => {
+          if (error) {
+            return res.status(400).json({
+              message: error.message,
+            });
+          }
+
+          const files = req.files || [];
+          const savedFiles = [];
+
+          if (files.length === 0) {
+            return res.status(400).json({
+              message: "En az bir fotoğraf seçmelisiniz.",
+            });
+          }
+
+          const extensions = files.map((file) =>
+            detectListingImageExtension(file.buffer)
+          );
+
+          if (extensions.some((extension) => !extension)) {
+            return res.status(400).json({
+              message: "Geçersiz görsel dosyası.",
+            });
+          }
+
+          try {
+            const images = await prisma.$transaction(
+              async (tx) => {
+                const currentListing =
+                  await tx.listing.findUnique({
+                    where: { id },
+                  });
+
+                if (
+                  !currentListing ||
+                  currentListing.userId !== req.user.id
+                ) {
+                  throw new Error("LISTING_UNAVAILABLE");
+                }
+
+                const existingCount =
+                  await tx.listingImage.count({
+                    where: { listingId: id },
+                  });
+
+                if (existingCount + files.length > 10) {
+                  throw new Error("IMAGE_LIMIT");
+                }
+
+                const createdImages = [];
+
+                for (let i = 0; i < files.length; i++) {
+                  const filename =
+                    imageUUID() + extensions[i];
+
+                  const filePath = listingPath.join(
+                    listingUploadDir,
+                    filename
+                  );
+
+                  savedFiles.push(filePath);
+
+                  await listingFs.promises.writeFile(
+                    filePath,
+                    files[i].buffer
+                  );
+
+                  const image =
+                    await tx.listingImage.create({
+                      data: {
+                        listingId: id,
+                        url: `/uploads/listings/${filename}`,
+                      },
+                    });
+
+                  createdImages.push(image);
+                }
+
+                await tx.listing.update({
+                  where: { id },
+                  data: { status: "PENDING" },
+                });
+
+                return createdImages;
+              },
+              {
+                isolationLevel: "Serializable",
+              }
+            );
+
+            return res.status(201).json({
+              message: "Fotoğraflar başarıyla yüklendi.",
+              images,
+            });
+          } catch (error) {
+            await Promise.allSettled(
+              savedFiles.map((filePath) =>
+                listingFs.promises.unlink(filePath)
+              )
+            );
+
+            if (error.message === "IMAGE_LIMIT") {
+              return res.status(400).json({
+                message: "Bir ilana en fazla 10 fotoğraf eklenebilir.",
+              });
+            }
+
+            if (error.message === "LISTING_UNAVAILABLE") {
+              return res.status(404).json({
+                message: "İlan artık mevcut değil.",
+              });
+            }
+
+            if (error.code === "P2034") {
+              return res.status(409).json({
+                message: "Lütfen yüklemeyi tekrar deneyin.",
+              });
+            }
+
+            console.error("Fotoğraf yükleme hatası:", error);
+
+            return res.status(500).json({
+              message: "Fotoğraflar yüklenemedi.",
+            });
+          }
+        }
+      );
+    } catch (error) {
+      console.error("İlan görseli hatası:", error);
+
+      return res.status(500).json({
+        message: "Sunucu hatası.",
+      });
+    }
+  }
+);
+
+// İlan fotoğraflarını görüntüleme
+
+app.use(
+  "/uploads/listings",
+  express.static(listingUploadDir, {
+    index: false,
+    dotfiles: "deny",
+    setHeaders: (res) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    },
+  })
+);
+
+// İlan fotoğrafını silme
+
+app.delete(
+  "/api/listings/:id/images/:imageId",
+  requireAuth,
+  async (req, res) => {
+    const id = parseListingId(req.params.id);
+    const imageId = parseListingId(req.params.imageId);
+
+    if (!id || !imageId) {
+      return res.status(400).json({
+        message: "Geçersiz ilan veya fotoğraf numarası.",
+      });
+    }
+
+    try {
+      const listing = await prisma.listing.findUnique({
+        where: { id },
+      });
+
+      if (!listing) {
+        return res.status(404).json({
+          message: "İlan bulunamadı.",
+        });
+      }
+
+      if (listing.userId !== req.user.id) {
+        return res.status(403).json({
+          message: "Bu fotoğrafı silme yetkiniz yok.",
+        });
+      }
+
+      const image = await prisma.listingImage.findFirst({
+        where: {
+          id: imageId,
+          listingId: id,
+        },
+      });
+
+      if (!image) {
+        return res.status(404).json({
+          message: "Fotoğraf bulunamadı.",
+        });
+      }
+
+      await prisma.$transaction([
+        prisma.listingImage.delete({
+          where: { id: imageId },
+        }),
+
+        prisma.listing.update({
+          where: { id },
+          data: { status: "PENDING" },
+        }),
+      ]);
+
+      const filePath = listingPath.join(
+        listingUploadDir,
+        listingPath.basename(image.url)
+      );
+
+      try {
+        await listingFs.promises.unlink(filePath);
+      } catch (error) {
+        if (error.code !== "ENOENT") {
+          console.error("Dosya temizleme hatası:", error);
+        }
+      }
+
+      return res.json({
+        message: "Fotoğraf başarıyla silindi.",
+      });
+    } catch (error) {
+      if (error.code === "P2025") {
+        return res.status(404).json({
+          message: "Fotoğraf veya ilan bulunamadı.",
+        });
+      }
+
+      console.error("Fotoğraf silme hatası:", error);
+
+      return res.status(500).json({
+        message: "Sunucu hatası.",
+      });
+    }
+  }
+);
+
 module.exports = {
   app,
   requireAuth,

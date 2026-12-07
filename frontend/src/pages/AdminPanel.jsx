@@ -1,0 +1,174 @@
+﻿
+import { useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import './AdminPanel.css'
+import { ShieldCheck, Users, Building2 } from 'lucide-react'
+import AdminListingModeration from './AdminListingModeration'
+
+import { useAuth } from '../useAuth'
+
+export default function AdminPanel() {
+  const { user, loading, sessionError, refreshSession, request } = useAuth()
+  const [userList, setUserList] = useState(null)
+  const adminId = user?.role === 'ADMIN' ? user.id : null
+  const currentList = userList?.adminId === adminId ? userList : null
+  const users = currentList?.users ?? []
+  const usersError = currentList?.error
+  const usersLoading = !currentList
+const [search, setSearch] = useState('')
+const [roleFilter, setRoleFilter] = useState('ALL')
+
+const filteredUsers = users.filter((item) => {
+  const keyword = search.toLocaleLowerCase('tr-TR').trim()
+
+  const matchesSearch =
+    item.name.toLocaleLowerCase('tr-TR').includes(keyword) ||
+    item.email.toLocaleLowerCase('tr-TR').includes(keyword)
+
+  const matchesRole =
+    roleFilter === 'ALL' || item.role === roleFilter
+
+  return matchesSearch && matchesRole
+})
+
+  useEffect(() => {
+    if (!adminId) return
+    const controller = new AbortController()
+    request('/admin/users', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setUserList({ adminId, users: data.users })
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setUserList({ adminId, error: error.message })
+      })
+
+    return () => controller.abort()
+  }, [adminId, request])
+
+  if (loading) {
+    return <main className="container"><p>Yetki kontrol ediliyor...</p></main>
+  }
+
+  if (sessionError) return <main className="container"><p role="alert">{sessionError}</p><button onClick={() => refreshSession()}>Tekrar dene</button></main>
+
+  if (!user) return <Navigate to="/giris" replace />
+
+  if (user.role !== 'ADMIN') {
+    return (
+      <main className="container">
+        <h1>403 - Yetkisiz erişim</h1>
+        <p>Bu sayfayı görüntülemek için yönetici yetkisi gerekiyor.</p>
+      </main>
+    )
+  }
+
+  return (
+   <main className="container admin-panel">
+      <h1><ShieldCheck size={26} /> Yönetici Paneli</h1>
+      <p>Hoş geldiniz, {user.name}</p>
+      
+<div className="admin-stats">
+  <div className="admin-stat-card">
+    <span>Toplam Kullanıcı</span>
+    <strong>{usersLoading ? '...' : usersError ? '—' : users.length}</strong>
+  </div>
+  {usersError && (
+  <p role="alert" className="admin-error">
+    Kullanıcı istatistikleri yüklenemedi: {usersError}
+  </p>
+)}
+  <div className="admin-stat-card">
+  <span>Yönetici Sayısı</span>
+  <strong>
+    {usersLoading || usersError
+      ? '—'
+      : users.filter((item) => item.role === 'ADMIN').length}
+  </strong>
+</div>
+        
+
+  <div className="admin-stat-card">
+    <span>Normal Kullanıcı</span>
+    <strong>
+      {usersLoading
+        ? '...'
+        : usersError ? '—' : users.filter((item) => item.role === 'USER').length}
+    </strong>
+  </div>
+</div>
+
+      
+<section className="admin-card">
+  <h2><Users size={22} /> Kullanıcı Yönetimi</h2>
+  
+<div className="admin-filters">
+  <input
+    type="search"
+    placeholder="Ad veya e-posta ile ara..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    aria-label="Kullanıcı ara"
+  />
+
+  <select
+    value={roleFilter}
+    onChange={(e) => setRoleFilter(e.target.value)}
+    aria-label="Role göre filtrele"
+  >
+    <option value="ALL">Tüm Roller</option>
+    <option value="ADMIN">Yöneticiler</option>
+    <option value="USER">Kullanıcılar</option>
+  </select>
+</div>
+
+
+  {usersLoading && <p>Kullanıcılar yükleniyor...</p>}
+
+  {usersError && (
+    <p style={{ color: 'red' }}>{usersError}</p>
+  )}
+
+  {!usersLoading && !usersError && (
+    <div style={{ overflowX: 'auto', marginTop: '20px' }}>
+     <table className="admin-table">
+     
+        <thead>
+          <tr>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Rol</th>
+            <th>Kayıt Tarihi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {filteredUsers.map((item) => (
+            <tr key={item.id}>
+              <td>{item.name}</td>
+              <td>{item.email}</td>
+              <td>
+  <span className="admin-role">{item.role}</span>
+</td>
+              
+              <td>
+                {item.createdAt
+                  ? new Date(item.createdAt).toLocaleDateString('tr-TR')
+                  : '-'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {filteredUsers.length === 0 && (
+        <p>Arama kriterlerine uygun kullanıcı bulunamadı.</p>
+      )}
+    </div>
+  )}
+</section>
+
+
+           <AdminListingModeration />
+    </main>
+  )
+}

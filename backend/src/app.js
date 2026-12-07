@@ -322,6 +322,132 @@ app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
     });
   }
 });
+
+/* ========================================
+   ADMIN - ILAN DENETIMI
+======================================== */
+
+// Tum ilanlari durumlarina gore listeleme
+app.get(
+  "/api/admin/listings",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const status = req.query.status;
+
+      if (
+        status &&
+        !["PENDING", "APPROVED", "REJECTED"].includes(status)
+      ) {
+        return res.status(400).json({
+          message: "Gecersiz ilan durumu.",
+        });
+      }
+
+      const listings = await prisma.listing.findMany({
+        where: status ? { status } : {},
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          images: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      return res.json({ listings });
+    } catch (error) {
+      console.error("Admin ilan listeleme hatasi:", error);
+      return res.status(500).json({
+        message: "Ilanlar getirilemedi.",
+      });
+    }
+  }
+);
+
+// Ilani onaylama
+app.patch(
+  "/api/admin/listings/:id/approve",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+          message: "Gecersiz ilan ID.",
+        });
+      }
+
+      const result = await prisma.listing.updateMany({
+        where: { id, status: "PENDING" },
+        data: { status: "APPROVED" },
+      });
+
+      if (result.count === 0) {
+        return res.status(409).json({
+          message: "Ilan bulunamadi veya artik onay beklemiyor.",
+        });
+      }
+
+      return res.json({
+        message: "Ilan onaylandi.",
+      });
+    } catch (error) {
+      console.error("Ilan onaylama hatasi:", error);
+      return res.status(500).json({
+        message: "Ilan onaylanamadi.",
+      });
+    }
+  }
+);
+
+// Ilani reddetme
+app.patch(
+  "/api/admin/listings/:id/reject",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+          message: "Gecersiz ilan ID.",
+        });
+      }
+
+      const result = await prisma.listing.updateMany({
+        where: { id, status: "PENDING" },
+        data: { status: "REJECTED" },
+      });
+
+      if (result.count === 0) {
+        return res.status(409).json({
+          message: "Ilan bulunamadi veya artik onay beklemiyor.",
+        });
+      }
+
+      return res.json({
+        message: "Ilan reddedildi.",
+      });
+    } catch (error) {
+      console.error("Ilan reddetme hatasi:", error);
+      return res.status(500).json({
+        message: "Ilan reddedilemedi.",
+      });
+    }
+  }
+);
+
 // =====================================
 // PROFİL GÜNCELLEME
 // =====================================

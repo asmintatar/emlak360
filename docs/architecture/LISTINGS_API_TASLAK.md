@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Kod hazır ve test edildi; `app.js`'e bağlanmayı bekliyor (bkz. Bölüm 5) |
+| **Durum** | Kod hazır, test edildi ve `app.js`/`App.jsx`'e bağlandı (8 Aralık 2026, bkz. Bölüm 5) |
 | **Hazırlayan** | Kübra (İlan Listeleme, Arama ve Detay) |
 | **Veri modeli** | Yağız'ın `Listing` ve `ListingImage` modelleri (`backend/prisma/schema.prisma`) |
 | **Kod** | `backend/src/listings/listingsQuery.js`, `backend/src/listings/listingsRouter.js` |
@@ -113,7 +113,7 @@ Yağız'ın rotaları (`POST /api/listings`, `PATCH`/`DELETE /api/listings/:id`,
 
 ## 5. Bağlantı için gerekenler (ilgili ekip üyelerinin dosyaları)
 
-Bu modül başka ekip üyelerinin dosyalarını değiştirmez. Etkinleştirmek için dosya sahiplerinin eklemesi gereken satırlar:
+8 Aralık 2026'da aşağıdaki satırlar Kübra'nın branch'inde eklendi (dosya sahipleri Zemzem ve Nurşen'e bilgi verilerek). Mevcut kodda başka değişiklik yapılmadı; yalnız `/ilanlar` adresindeki geçici sayfa (`PlaceholderPage`) Kübra'nın sayfasıyla değiştirildi.
 
 **`backend/src/app.js` (Zemzem):** `prisma` tanımından sonra, `module.exports`'tan önce:
 ```js
@@ -132,7 +132,11 @@ rotalarda `/ilanlar` satırının yerine:
 <Route path="/ilanlar/:id" element={<ListingDetailPage />} />
 ```
 
-İki ekleme **birlikte** yapılmalıdır. Yalnızca sayfa bağlanır, API bağlanmazsa listeleme sayfası hata mesajı gösterir.
+İki ekleme **birlikte** yapılmıştır. Yalnızca sayfa bağlanıp API bağlanmasaydı listeleme sayfası hata mesajı gösterirdi.
+
+**Kontrol (8 Aralık 2026):** Ekibin `server.js`'i ve Nurşen'in arayüzü birlikte çalıştırıldı: `/ilanlar` ve `/ilanlar/:id` açılıyor, `GET /api/listings` yanıt veriyor; Yağız'ın `POST /api/listings` rotası değişmeden giriş istiyor (401). Ekibin testleri (ön yüz 50/50), lint ve build geçti.
+
+**Mac kullanan ekip üyeleri için not:** macOS'te 5000 portunu AirPlay Alıcısı kullanabiliyor (backend "port kullanımda" hatası verir veya istekler 403 döner). Çözüm: Sistem Ayarları → Genel → AirDrop ve Handoff → AirPlay Alıcısı'nı kapatmak ya da backend'i farklı portta çalıştırmak (bu durumda `vite.config.js` proxy adresi de değişmeli).
 
 ## 6. Ekiple netleştirilecek konular
 

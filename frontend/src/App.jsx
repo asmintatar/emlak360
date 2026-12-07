@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminPanel from './pages/AdminPanel' 
 import { CreateListingPage, EditListingPage, MyListingsPage } from './pages/ListingManagement'
+import ListingsPage from './features/listings/ListingsPage.jsx'
+import ListingDetailPage from './features/listings/ListingDetailPage.jsx'
 import { AuthProvider } from './auth'
 import { useAuth } from './useAuth'
 import { requestApi } from './api'
@@ -474,7 +476,8 @@ export default function App() {
           <Route path="/kayit" element={<RegisterPage />} />
           <Route path="/giris" element={<LoginPage />} />
           <Route path="/profil" element={<ProfilePage />} />
-          <Route path="/ilanlar" element={<PlaceholderPage title="İlanlar" />} />
+          <Route path="/ilanlar" element={<ListingsPage />} />
+          <Route path="/ilanlar/:id" element={<ListingDetailPage />} />
           <Route path="/ilan-ver" element={<CreateListingPage />} />
 <Route path="/ilanlarim" element={<MyListingsPage />} />
 <Route path="/ilan-duzenle/:id" element={<EditListingPage />} />

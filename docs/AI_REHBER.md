@@ -798,6 +798,63 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 - Prisma bağımlılıklarına ilişkin güvenlik uyarılarının ekipçe değerlendirilmesi.
 
 
+### Kübra Özatak — İlan Listeleme, Arama ve Detay
+
+**Tarih:** 8 Aralık 2026  
+**Branch:** feature/listing-search  
+**Durum:** Kod tamamlandı ve otomatik testlerden geçti. Sayfaların `App.jsx`'e ve API'nin `app.js`'e bağlanması dosya sahiplerince yapılacak; gerçek veritabanıyla uçtan uca test bekliyor.  
+**İlgili Issue:** #12 (LIST-01)  
+**Pull Request:** Henüz açılmadı (branch GitHub'a gönderilmedi).
+
+#### Yapılan çalışmalar
+
+- `/ilanlar` listeleme sayfası: anahtar kelime araması, il/ilçe, satılık/kiralık, gayrimenkul türü, fiyat, m² ve oda sayısı filtreleri, filtre temizleme, dört sıralama seçeneği, sayfalama, yükleniyor/hata/boş sonuç ekranları, mobil uyum. Filtreler URL'de tutulur.
+- `/ilanlar/:id` detay sayfası: galeri, özellikler, fiyat, konum, yayın tarihi, ilan sahibinin adı, geçersiz (400) ve bulunamayan/onaysız (404) ilan ekranları, Leyla için favori/iletişim alanı.
+- `GET /api/listings` ve `GET /api/listings/:id`: Zod ile parametre doğrulama, yalnızca `APPROVED` ilanlar, veritabanında sayfalama, yanıtta izinli alanlar.
+- Yağız'ın `Listing` modeline uyarlama (develop birleştirmesi sonrası).
+- Test senaryoları belgesi ve DREAD risk analizi (Risk 5, Risk 6).
+
+#### Eklenen veya değiştirilen dosyalar
+
+- `frontend/src/features/listings/` (yeni klasör: sayfalar, kart, stiller, servis, örnek veri, testler)
+- `backend/src/listings/` (yeni klasör: sorgu hazırlama, rotalar, testler)
+- `docs/architecture/LISTINGS_API_TASLAK.md`, `docs/quality/LISTELEME_TEST_SENARYOLARI.md`, `docs/dir/DREAD_LISTELEME_DETAY.md`, `docs/tasks/kubra.md`
+- Başka ekip üyelerinin dosyalarında değişiklik yapılmadı.
+
+#### API veya veritabanı değişiklikleri
+
+- Yeni endpoint'ler (bağlanmayı bekliyor): `GET /api/listings`, `GET /api/listings/:id`. Ayrıntılar: `docs/architecture/LISTINGS_API_TASLAK.md`.
+- Veritabanı değişikliği yok; Yağız'ın `Listing` ve `ListingImage` modelleri kullanılır.
+- Yanıtta fiyat sayı olarak döner (Decimal dönüştürülür); `status`, `userId`, `address` ve ilan sahibinin e-postası dönmez.
+
+#### Yapılan testler ve sonuçları
+
+- Ön yüz (Vitest, `npm test`): 50/50 geçti (Nurşen'in 13 testi dahil).
+- Backend (`node --test src/listings/`): 50/50 geçti (sahte veritabanıyla gerçek HTTP istekleri).
+- Sorgu alan adları Prisma model bilgisiyle karşılaştırıldı: uyumlu.
+- Tarayıcı testi (24 Kasım, örnek veri): listeleme sayfasında 5 geçti, 1 kısmen. Detay ve mobil testleri bekliyor.
+- Gerçek veritabanıyla API testi yapılmadı.
+
+#### DİR risk değerlendirmeleri
+
+- Risk 5 (arama/filtrelemede hatalı veri işleme): DREAD 7,2 — Yüksek, açık.
+- Risk 6 (detay bilgilerinin eksik/hatalı gösterilmesi): DREAD 6,8 — Orta, açık.
+- Gerçek veriyle test sonrasında yeniden puanlanacak. Ayrıntılar: `docs/dir/DREAD_LISTELEME_DETAY.md`.
+
+#### Bilinen eksikler
+
+- Sayfalar ve API henüz uygulamaya bağlı değil.
+- İl/ilçe filtresi tam eşleşme ister; PostgreSQL'de Türkçe İ/ı harf duyarsızlığı gerçek veritabanında test edilmeli.
+- Hız sınırlaması (rate limit) yok.
+
+#### Diğer ekip üyelerinin dikkat etmesi gerekenler
+
+- **Zemzem (`app.js`):** API'yi etkinleştirmek için gereken iki satır `LISTINGS_API_TASLAK.md` Bölüm 5'te.
+- **Nurşen (`App.jsx`):** Sayfaları bağlamak için gereken iki import ve iki rota aynı bölümde. Bu ekleme API ile birlikte yapılmalı.
+- **Yağız:** `propertyType`/`listingType` serbest metin olarak kaydediliyor; form dışı değerler listelemede filtrelenemez. Değerlerin sınırlandırılması önerilir.
+- **Leyla:** Detay sayfasında `data-integration-slot="favorite-contact"` alanı ayrıldı; `listing.id` ve `listing.user.id` kullanılabilir.
+- **Ekip:** İlanın açık adresi (`address`) şu an herkese açık gösterilmiyor; gösterilmesi istenirse karar verilmeli.
+
 ---
 12. YAPAY ZEKÂ ASİSTANLARI İÇİN ZORUNLU TALİMATLAR
 Bu belge, Emlak360 üzerinde çalışan bütün ekip üyelerinin yapay zekâ asistanları tarafından ortak bağlam olarak kullanılacaktır.

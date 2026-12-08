@@ -6,7 +6,7 @@
 | **Sorumlu** | Leyla Erdemir |
 | **İlgili PR** | #19 (`feature/favorites-contact` → `develop`) |
 | **Değerlendirme tarihi** | 9 Aralık 2026 |
-| **Değerlendirilen sürüm** | `feature/favorites-contact`, commit `1ccf1cc` (develop `7956c14` birleştirilmiş hâli) |
+| **Değerlendirilen sürüm** | `feature/favorites-contact`, commit `1ccf1cc` (develop `7956c14` birleştirilmiş hâli); uçtan uca test 9 Aralık 2026 |
 | **Yöntem** | `docs/AI_REHBER.md` Bölüm 9 (DREAD, 0–10 puan, ortalama = DİR skoru; 0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek) |
 
 Bu belge `docs/AI_REHBER.md` Bölüm 9.4'teki **Risk 7**, **Risk 8** ve **Risk 10**'u değerlendirir. Geliştirme sırasında ortaya çıkan bir gizlilik riski de **Ek Risk L1** olarak eklenmiştir. (`docs/tasks/leyla.md` içinde Risk 7 ve Risk 8, "Risk 1" ve "Risk 2" olarak geçer.)
@@ -187,7 +187,7 @@ Altı ekip üyesinin ayrı branch'lerde geliştirdiği modüllerin birleştirilm
 - **Ana sayfa "Öne çıkan ilanlar":** Kartlar sahte veri ve görsel bir kalp kullanıyor; kaydetmiyor. Gerçek ilanlarla değiştirilmesi Nurşen ile konuşulacak.
 - **Otomatik test altyapısı (CI) yok:** Testler her PR'da otomatik çalışmıyor; birleştirmeden önce elle çalıştırılmaları gerekiyor. GitHub Actions ile otomatik test önerilir.
 - **Migration:** PR birleştikten sonra her ekip üyesinin `npx prisma migrate dev` çalıştırması gerekir; çalıştırılmazsa favori ve iletişim sayfaları hata verir.
-- **Gerçek veritabanıyla uçtan uca manuel test:** İlan oluşturma → yönetici onayı → favori ve mesaj akışının iki hesapla tarayıcıda denenmesi tamamlanmalıdır.
+- ~~**Gerçek veritabanıyla uçtan uca manuel test**~~ — **Tamamlandı (9 Aralık 2026):** iki hesapla tarayıcıda yapıldı, tüm adımlar geçti (aşağıdaki test özetine bakınız).
 
 ---
 
@@ -244,4 +244,23 @@ Sitede cevap yazma özelliği olmadığından, ilan sahibinin geri dönebilmesi 
 | Mutasyon denemesi (bilerek bozulan güvenlik kontrolleri) | 8/8 yakalandı |
 | Lint (oxlint) | Yeni dosyalarda uyarı yok |
 | Production build | Başarılı |
-| Gerçek veritabanıyla tarayıcıda uçtan uca test (iki hesap) | Yapılacak |
+| Gerçek veritabanıyla tarayıcıda uçtan uca test (iki hesap) | 10/10 adım geçti (aşağıda) |
+
+## Uçtan uca test (9 Aralık 2026)
+
+Leyla Erdemir tarafından kendi bilgisayarında, yerel PostgreSQL veritabanı ve iki hesapla tarayıcıda yapıldı. Ekip arkadaşlarının modülleri (ilan formu, yönetici onayı, listeleme/detay) kullanıcı olarak kullanıldı; kodlarında değişiklik yapılmadı. Hesap A yerel veritabanında Prisma Studio ile ADMIN yapıldı (yalnızca yerel ortam).
+
+| # | Adım | Beklenen | Sonuç |
+|---|---|---|---|
+| E2E-01 | Hesap A ile ilan oluşturma (Yağız'ın formu, görselli) | İlan "Onay bekliyor" | Geçti |
+| E2E-02 | Hesap A yönetici panelinden ilanı onaylar (Asmin'in paneli) | İlan İlanlar sayfasında görünür | Geçti |
+| E2E-03 | Hesap B ilan kartında kalbe basar | Kalp dolu, sayfa değişmez | Geçti |
+| E2E-04 | Hesap B Favoriler sayfası, sayfa yenileme | İlan listede, yenilemede kalır (**kalite testi bulgusu kapandı**) | Geçti |
+| E2E-05 | Hesap B detay sayfasından mesaj gönderir | "İletişim isteğiniz ilan sahibine iletildi" | Geçti |
+| E2E-06 | Hesap B aynı ilana ikinci mesaj gönderir | 24 saat sınırı uyarısı (429), yazılan metin korunur | Geçti |
+| E2E-07 | Hesap B Mesajlar → Gönderilen | Mesaj görünür; ilan sahibinin e-postası görünmez | Geçti |
+| E2E-08 | Detay sayfasında ilan sahibi bilgisi | Yalnızca ad görünür, iletişim bilgisi yok | Geçti |
+| E2E-09 | Hesap A Mesajlar → Gelen | Gönderen adı, e-postası ve mesaj görünür | Geçti |
+| E2E-10 | Hesap A kendi ilanının detayı | Form yerine "Bu senin ilanın" bilgisi | Geçti |
+
+Bu test Risk 7 (yalnızca kendi kayıtlarına erişim), Risk 8 (24 saat sınırı), Risk 10 (altı modülün birlikte çalışması) ve Ek Risk L1'in (e-postanın yalnızca ilan sahibine gösterilmesi) önlemlerini gerçek veritabanıyla doğrular. Kalan puanlarda değişiklik yapılmadı.

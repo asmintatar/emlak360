@@ -264,24 +264,24 @@ Leyla'nın sorumluluğu favoriler, iletişim ve entegrasyon koordinasyonudur.
 
 ## 5. Görevin Kabul Kriterleri
 
-- [ ] Favorite modeli ve ilişkileri oluşturuldu.
-- [ ] Kullanıcı ilanları favorilerine ekleyebiliyor.
-- [ ] Kullanıcı ilanları favorilerinden çıkarabiliyor.
-- [ ] Aynı ilan tekrar tekrar favorilere eklenemiyor.
-- [ ] Favorilerim sayfası çalışıyor.
-- [ ] Kullanıcı yalnızca kendi favorilerine erişebiliyor.
-- [ ] İlan detayında favori butonu çalışıyor.
-- [ ] ContactRequest modeli ve ilişkileri oluşturuldu.
-- [ ] Kullanıcı ilan sahibine iletişim isteği gönderebiliyor.
-- [ ] Gelen iletişim istekleri görüntülenebiliyor.
-- [ ] Gönderilen iletişim istekleri görüntülenebiliyor.
-- [ ] Başka kullanıcıların iletişim kayıtlarına erişilemiyor.
-- [ ] Spam ve kötüye kullanım kontrolleri uygulandı.
-- [ ] Favori ve iletişim ekranları mobil uyumlu.
-- [ ] Mevcut kullanıcı ve ilan modelleriyle entegrasyon tamamlandı.
-- [ ] Temel entegrasyon senaryoları test edildi.
-- [ ] İlgili DİR risk analizleri hazırlandı.
-- [ ] GitHub Pull Request incelemesi tamamlandı.
+- [x] Favorite modeli ve ilişkileri oluşturuldu.
+- [x] Kullanıcı ilanları favorilerine ekleyebiliyor.
+- [x] Kullanıcı ilanları favorilerinden çıkarabiliyor.
+- [x] Aynı ilan tekrar tekrar favorilere eklenemiyor.
+- [x] Favorilerim sayfası çalışıyor.
+- [x] Kullanıcı yalnızca kendi favorilerine erişebiliyor.
+- [x] İlan detayında favori butonu çalışıyor.
+- [x] ContactRequest modeli ve ilişkileri oluşturuldu.
+- [x] Kullanıcı ilan sahibine iletişim isteği gönderebiliyor.
+- [x] Gelen iletişim istekleri görüntülenebiliyor.
+- [x] Gönderilen iletişim istekleri görüntülenebiliyor.
+- [x] Başka kullanıcıların iletişim kayıtlarına erişilemiyor.
+- [x] Spam ve kötüye kullanım kontrolleri uygulandı.
+- [ ] Favori ve iletişim ekranları mobil uyumlu. *(Mobil CSS kuralları var; gerçek cihazda veya dar ekranda test edilmedi.)*
+- [x] Mevcut kullanıcı ve ilan modelleriyle entegrasyon tamamlandı.
+- [x] Temel entegrasyon senaryoları test edildi.
+- [x] İlgili DİR risk analizleri hazırlandı.
+- [ ] GitHub Pull Request incelemesi tamamlandı. *(PR #19 açıldı, inceleme bekliyor.)*
 
 ## 6. Görev Tamamlandığında
 
@@ -299,3 +299,31 @@ Leyla, kendi yapay zekâ asistanıyla birlikte:
 10. Entegrasyonda çözülmemiş sorunları ilgili ekip üyelerine bildirir.
 
 **Teslim koşulu:** Kullanıcılar ilanları favorilerine ekleyebilmeli, favorilerini yönetebilmeli ve ilan sahiplerine iletişim isteği gönderebilmelidir. Favori ve iletişim modülleri mevcut kullanıcı, ilan ve frontend altyapısıyla uyumlu çalışmalıdır.
+
+## 7. İlerleme ve Teslim Durumu (9 Aralık 2026)
+
+**Branch:** `feature/favorites-contact` · **PR:** #19 (`develop`'a, inceleme bekliyor)
+
+### Tamamlanan işler
+- API sözleşmesi ve Prisma model taslağı (26 Kasım), Yağız'ın `Listing` modeli gelince kesinleştirildi.
+- `Favorite` ve `ContactRequest` modelleri ve migration (`add_favorites_contact`).
+- Favori API'si (`/api/favorites`) ve iletişim API'si (`/api/contact-requests`), ayrı router dosyalarında.
+- Favorilerim sayfası (gerçek veri), Mesajlar sayfası (Gelen/Gönderilen), `FavoriteButton`, `ContactForm`.
+- Kübra'nın ilan kartlarına ve detay sayfasına favori butonu ve iletişim formu yerleştirildi.
+- DREAD risk analizi: `docs/dir/leyla.md`.
+
+### Test sonuçları
+- Backend: favoriler 20/20, iletişim 24/24 (`node --test`).
+- Ön yüz: 73/73 (Nurşen'in ve Kübra'nın testleri dahil).
+- Mutasyon denemesi: bilerek bozulan 8 güvenlik kontrolünün 8'i testlerce yakalandı.
+- Uçtan uca tarayıcı testi (iki hesap, gerçek veritabanı): 10/10 adım geçti. Ayrıntı: `docs/dir/leyla.md`.
+
+### Bilinen eksikler
+- Ana sayfadaki "Öne çıkan ilanlar" kartları sahte veri ve görsel bir kalp kullanıyor; favoriye kaydetmiyor. Nurşen ile konuşulacak.
+- Mobil görünüm gerçek cihazda test edilmedi.
+- Spam sınırları hesap başına; çoklu hesapla aşılabilir (e-posta doğrulaması/CAPTCHA önerildi).
+- Otomatik test altyapısı (CI) yok; testler birleştirmeden önce elle çalıştırılmalı.
+
+### Ekibe bildirilenler
+- PR birleştikten sonra herkes `backend` klasöründe `npx prisma migrate dev` çalıştırmalı.
+- Gönderenin e-postasının ilan sahibine gösterilmesi ekipte onaylandı (Zemzem).

@@ -142,7 +142,7 @@ Görsel yükleme kuralları:
 
 ## Favoriler ve İletişim API'leri (Leyla)
 
-> Durum: **Favoriler uygulandı** (`backend/src/favorites/favoritesRouter.js`, branch `feature/favorites-contact`). İletişim istekleri hâlâ taslak. Tüm endpoint'ler `requireAuth` kullanır; kullanıcı kimliği her zaman oturumdan (`req.user.id`) alınır, istek gövdesinden alınmaz.
+> Durum: **Favoriler ve iletişim istekleri uygulandı** (`backend/src/favorites/`, `backend/src/contactRequests/`, branch `feature/favorites-contact`). Tüm endpoint'ler `requireAuth` kullanır; kullanıcı kimliği her zaman oturumdan (`req.user.id`) alınır, istek gövdesinden alınmaz.
 
 ### Favoriler
 
@@ -177,24 +177,31 @@ Kurallar:
 | Method | Path | Auth | Request | Başarılı sonuç |
 |---|---|---|---|---|
 | POST | /api/contact-requests | Evet | `{listingId, message}` | 201, `{message, contactRequest:{id, listingId, message, createdAt}}` |
-| GET | /api/contact-requests/received | Evet | — | 200, `{contactRequests:[{id, message, createdAt, listing:{id,title}, sender:{id,name,email}}]}` |
-| GET | /api/contact-requests/sent | Evet | — | 200, `{contactRequests:[{id, message, createdAt, listing:{id,title}}]}` |
+| GET | /api/contact-requests/received | Evet | — | 200, `{contactRequests:[{id, message, createdAt, listing:{id,title}, sender:{id,name,email}}]}` (en yeni önce) |
+| GET | /api/contact-requests/sent | Evet | — | 200, `{contactRequests:[{id, message, createdAt, listing:{id,title}}]}` (en yeni önce) |
 
 Hata kodları:
-- 400: geçersiz `listingId` veya mesaj (boş, 10 karakterden kısa, 1000 karakterden uzun)
+- 400: geçersiz `listingId` veya mesaj (boş, 10 karakterden kısa, 1000 karakterden uzun, metin değil)
 - 401: oturum yok
 - 403: kullanıcı kendi ilanına istek göndermeye çalışıyor
 - 404: ilan bulunamadı veya onaylı değil
-- 429: çok fazla istek (aynı ilana 24 saat içinde ikinci istek veya saatte 10'dan fazla istek)
+- 429: aynı ilana 24 saat içinde ikinci istek veya son bir saatte 10'dan fazla istek
+- 500: sunucu hatası (iç ayrıntı döndürülmez)
 
 Kurallar:
-- İsteğin alıcısı ilan sahibidir; sunucu bunu `listing.userId` üzerinden belirler, istemciden alıcı ID'si alınmaz.
-- Gönderilen istekler listesinde ilan sahibinin e-posta/telefon bilgisi dönmez.
-- Mesaj metni kaydedilmeden önce `trim` edilir.
+- Gönderen her zaman oturumdaki kullanıcıdır; alıcı istemciden alınmaz, sunucu `listing.userId` üzerinden belirler.
+- "Gelen" listesi: giriş yapan kullanıcının ilanlarına gelen istekler. "Gönderilen" listesi: kullanıcının kendi istekleri.
+- Gönderenin adı ve e-postası yalnızca ilan sahibine (gelen istekler) gösterilir; gönderilen istekler listesinde ilan sahibinin iletişim bilgisi dönmez.
+- Mesaj kaydedilmeden önce `trim` edilir.
+- Bilinen sınır: spam sayacı aynı anda gelen iki isteği ayırt edemez (yarış durumu); ders projesi kapsamında kabul edildi, DİR analizinde ele alınacak.
 
-### Açık sorular (ekip kararı gerekli)
-1. **Yağız:** Listing modelinde ilan sahibi alanının adı (`userId`?), onay durumu alanı (`status`: `PENDING/APPROVED/REJECTED`?), ID tipi (`Int`?) ve listede gösterilecek alanlar (title, price, district, type, kapak görseli).
-2. **Yağız:** İlan silinince favoriler ve iletişim istekleri de silinsin mi (`onDelete: Cascade`)?
-3. **Ekip:** Gelen isteklerde gönderenin e-postası ilan sahibine gösterilsin mi? Gösterilmezse ilan sahibinin geri dönüş yapma yolu yok. Öneri: gönderen istek atarken bunu kabul etmiş sayılır, e-posta yalnızca ilan sahibine gösterilir.
-4. **Ekip:** 429 hata kodu sözleşmeye yeni ekleniyor; onay gerekli.
-5. **Kübra:** Favorilenmiş bir ilan sonradan reddedilirse/yayından kalkarsa Favorilerim'de görünmeye devam etsin mi (pasif olarak) yoksa gizlensin mi?
+Ön yüz:
+- `ContactForm` (`frontend/src/features/contact/`): `<ContactForm listingId={listing.id} ownerId={listing.user?.id} />`. Giriş yoksa giriş bağlantısı, ilan sahibine ise bilgilendirme gösterir.
+- `/iletisim-istekleri` sayfası: Gelen / Gönderilen sekmeleri (`?sekme=gelen|gonderilen`). Menüde "Mesajlar" bağlantısı.
+
+### Açık sorular ve kararlar
+1. ~~Listing alan adları~~ — **Çözüldü:** Yağız'ın modeli kullanıldı (`id Int`, `userId`, `status: PENDING/APPROVED/REJECTED`, `listingType`, `propertyType`, `images`).
+2. ~~İlan silinince ilişkili kayıtlar~~ — **Uygulandı:** `onDelete: Cascade`. Yağız'ın ilan silme işlemi favorilenmiş/mesaj almış ilanlarda da çalışır.
+3. **Ekip onayı bekliyor:** Gelen isteklerde gönderenin e-postası ilan sahibine gösteriliyor (geri dönüş için tek yol). Formda "Sana e-posta adresin üzerinden dönüş yapabilir" uyarısı var. Ekip farklı karar verirse yalnızca `/received` yanıtından `email` kaldırılır.
+4. **Ekip onayı bekliyor:** 429 hata kodu (spam sınırı) sözleşmeye eklendi.
+5. **Geçici karar (Kübra ile teyit edilecek):** Favorilenmiş ilan sonradan reddedilirse Favorilerim'de gri ve "Yayında değil" etiketiyle kalır, detay sayfasına bağlantı verilmez.

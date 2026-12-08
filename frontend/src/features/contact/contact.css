@@ -1,0 +1,223 @@
+/* İletişim formu ve İletişim İstekleri sayfası (Leyla)
+   Renkler ve kart görünümü Nurşen'in index.css / App.css değişkenlerinden gelir. */
+
+.contact-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  padding: 20px;
+}
+
+.contact-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.contact-card h3 svg {
+  color: var(--teal);
+}
+
+.contact-muted {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+.contact-card .alert {
+  margin-bottom: 12px;
+}
+
+.contact-login {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.contact-form {
+  display: grid;
+  gap: 8px;
+}
+
+.contact-form label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.contact-form textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.contact-form textarea:focus {
+  outline: 2px solid rgba(40, 123, 117, 0.25);
+  border-color: var(--teal);
+}
+
+.contact-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-form-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-counter {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.contact-counter.warn {
+  color: var(--danger);
+}
+
+/* İletişim İstekleri sayfası */
+.contact-page {
+  min-height: 520px;
+  padding-top: 48px;
+  padding-bottom: 72px;
+}
+
+.contact-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.contact-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  color: var(--muted);
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-tabs button.active {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+.contact-tab-count {
+  min-width: 20px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.contact-page > .alert {
+  margin-bottom: 16px;
+}
+
+.contact-empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+  background: white;
+}
+
+.contact-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: white;
+}
+
+.contact-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.contact-item-listing {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.contact-item-listing:hover {
+  color: var(--teal);
+}
+
+.contact-item-head time {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.contact-item-sender {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.contact-item-sender a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.contact-item-message {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .contact-item-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .contact-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .contact-form-footer button {
+    justify-content: center;
+  }
+}

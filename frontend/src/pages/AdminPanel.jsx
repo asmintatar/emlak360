@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import './AdminPanel.css'
-import { ShieldCheck, Users, Building2 } from 'lucide-react'
+import { ShieldCheck, Users } from 'lucide-react'
 import AdminListingModeration from './AdminListingModeration'
 
 import { useAuth } from '../useAuth'

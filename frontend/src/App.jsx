@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import AdminPanel from './pages/AdminPanel'
+import AdminPanel from './pages/AdminPanel' 
+import { CreateListingPage, EditListingPage, MyListingsPage } from './pages/ListingManagement'
 import FavoritesPage from './pages/FavoritesPage'
 import { AuthProvider } from './auth'
 import { useAuth } from './useAuth'
@@ -98,6 +99,7 @@ function Header() {
         <nav className={open ? 'main-nav open' : 'main-nav'} aria-label="Ana navigasyon">
           <NavLink to="/ilanlar">İlanlar</NavLink>
           <Link to="/ilan-ver">İlan Ver</Link>
+          {user && <Link to="/ilanlarim">İlanlarım</Link>}
           {user && <Link to="/favoriler">Favoriler</Link>}
           {user?.role === 'ADMIN' && <Link to="/admin">Yönetici Paneli</Link>}
           {user ? (
@@ -474,9 +476,11 @@ export default function App() {
           <Route path="/giris" element={<LoginPage />} />
           <Route path="/profil" element={<ProfilePage />} />
           <Route path="/ilanlar" element={<PlaceholderPage title="İlanlar" />} />
-          <Route path="/ilan-ver" element={<PlaceholderPage title="İlan Ver" />} />
-<Route path="/favoriler" element={<FavoritesPage />} />          
-<Route path="/admin" element={<AdminPanel />} />
+          <Route path="/ilan-ver" element={<CreateListingPage />} />
+<Route path="/ilanlarim" element={<MyListingsPage />} />
+<Route path="/ilan-duzenle/:id" element={<EditListingPage />} />
+          <Route path="/favoriler" element={<FavoritesPage />} />
+          <Route path="/admin" element={<AdminPanel />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />

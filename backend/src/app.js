@@ -1119,6 +1119,10 @@ app.delete(
   }
 );
 
+// Favoriler (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/favorites/favoritesRouter.js
+const { createFavoritesRouter } = require("./favorites/favoritesRouter");
+app.use("/api/favorites", createFavoritesRouter(prisma, requireAuth));
+
 module.exports = {
   app,
   requireAuth,

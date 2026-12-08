@@ -1119,6 +1119,10 @@ app.delete(
   }
 );
 
+// Genel ilan listeleme ve detay (Kübra, #12): yalnızca GET isteklerini karşılar.
+const { createListingsRouter } = require("./listings/listingsRouter");
+app.use("/api/listings", createListingsRouter(prisma));
+
 // Favoriler (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/favorites/favoritesRouter.js
 const { createFavoritesRouter } = require("./favorites/favoritesRouter");
 app.use("/api/favorites", createFavoritesRouter(prisma, requireAuth));

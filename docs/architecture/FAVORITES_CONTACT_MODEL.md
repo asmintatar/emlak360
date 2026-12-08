@@ -1,6 +1,6 @@
 # Favoriler ve İletişim — Prisma Model Taslağı (Leyla)
 
-> Durum: Taslak. `Listing` modeli (Yağız) birleştirildikten sonra `schema.prisma`'ya eklenecek ve migration o zaman yapılacak.
+> Durum: `schema.prisma`'ya eklendi (Yağız'ın `Listing` modeli develop'a birleştikten sonra). Silme davranışı (Cascade) Yağız'ın ilan silme işlemiyle uyumludur: favorilenmiş veya iletişim isteği almış bir ilan silinebilir.
 
 ## Yeni modeller
 

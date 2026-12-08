@@ -140,28 +140,37 @@ Görsel yükleme kuralları:
 
 ---
 
-## Favoriler ve İletişim API'leri — TASLAK (Leyla)
+## Favoriler ve İletişim API'leri (Leyla)
 
-> Durum: Taslak. Listing modeli (Yağız) kesinleşince alan adları güncellenecek. Tüm endpoint'ler `requireAuth` kullanır; kullanıcı kimliği her zaman oturumdan (`req.user.id`) alınır, istek gövdesinden alınmaz.
+> Durum: **Favoriler uygulandı** (`backend/src/favorites/favoritesRouter.js`, branch `feature/favorites-contact`). İletişim istekleri hâlâ taslak. Tüm endpoint'ler `requireAuth` kullanır; kullanıcı kimliği her zaman oturumdan (`req.user.id`) alınır, istek gövdesinden alınmaz.
 
 ### Favoriler
 
 | Method | Path | Auth | Request | Başarılı sonuç |
 |---|---|---|---|---|
-| GET | /api/favorites | Evet | — | 200, `{favorites:[{listingId, createdAt, listing:{id,title,price,district,type,status}}]}` (en yeni önce) |
-| POST | /api/favorites | Evet | `{listingId}` | 201, `{message, favorite:{listingId, createdAt}}` |
+| GET | /api/favorites | Evet | — | 200, `{favorites:[{listingId, createdAt, listing}]}` (en yeni önce) |
+| GET | /api/favorites/ids | Evet | — | 200, `{listingIds:[1, 5, ...]}` (kalp butonlarının durumu için) |
+| POST | /api/favorites | Evet | `{listingId}` (sayı) | 201, `{message, favorite:{listingId, createdAt}}` |
 | DELETE | /api/favorites/:listingId | Evet | — | 200, `{message}` |
 
+`listing` alanları: `id, title, price (sayı), listingType, propertyType, city, district, area, roomCount, status, images:[{id,url}]` (en fazla 1 görsel, kapak için). Favorilenmiş bir ilan sonradan reddedilirse listede kalır ve `status` alanından anlaşılır; ön yüz bunu "Yayında değil" olarak gösterir.
+
 Hata kodları:
-- 400: `listingId` geçersiz (pozitif tam sayı değil)
+- 400: `listingId` geçersiz (pozitif tam sayı değil; `"1"` veya `true` gibi değerler de reddedilir)
 - 401: oturum yok
-- 404: ilan bulunamadı veya onaylı değil (POST); ilan favorilerde değil (DELETE)
+- 404: ilan bulunamadı veya onaylı değil (POST); ilan bu kullanıcının favorilerinde değil (DELETE)
 - 409: ilan zaten favorilerde
+- 500: sunucu hatası (iç ayrıntı döndürülmez)
 
 Kurallar:
-- Bir kullanıcı aynı ilanı yalnızca bir kez favorileyebilir (veritabanında `userId + listingId` benzersiz).
+- Bir kullanıcı aynı ilanı yalnızca bir kez favorileyebilir (veritabanında `@@unique([userId, listingId])`).
 - Yalnızca onaylanmış (`APPROVED`) ilanlar favorilenebilir.
-- Kullanıcı yalnızca kendi favorilerini görebilir/silebilir; endpoint'lerde başka kullanıcı ID'si parametresi yoktur.
+- Kullanıcı yalnızca kendi favorilerini görebilir/silebilir; silme `userId + listingId` koşuluyla yapılır.
+- İlan veya kullanıcı silinince ilgili favoriler de silinir (`onDelete: Cascade`).
+
+Ön yüz bileşenleri (`frontend/src/features/favorites/`):
+- `FavoritesProvider`: favori ilan numaralarını bir kez yükler, tüm sayfalarla paylaşır (`App.jsx` içinde `AuthProvider` altında).
+- `FavoriteButton`: `<FavoriteButton listingId={listing.id} />`. Giriş yoksa giriş sayfasına yönlendirir; varsa ekler/çıkarır. Kapsayıcı öğe `position: relative` olmalı (`.listing-image-wrap` zaten öyle).
 
 ### İletişim istekleri
 

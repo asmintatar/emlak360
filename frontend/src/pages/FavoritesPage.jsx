@@ -2,66 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { BedDouble, Building2, Heart, Home, MapPin, Square } from 'lucide-react'
 import { useAuth } from '../useAuth'
+import { useFavorites } from '../features/favorites/useFavorites'
 import './FavoritesPage.css'
-
-// Backend favori API'si hazır olana kadar sahte veri kullanılıyor.
-// Veri yapısı docs/architecture/API_CONTRACT.md içindeki
-// GET /api/favorites yanıtıyla aynıdır; backend gelince USE_MOCK_DATA = false yapılacak.
-const USE_MOCK_DATA = true
-
-const MOCK_FAVORITES = [
-  {
-    listingId: 1,
-    createdAt: '2026-11-20T10:00:00.000Z',
-    listing: {
-      id: 1,
-      title: 'Deniz Manzaralı Modern Daire',
-      price: '7250000.00',
-      listingType: 'SALE',
-      propertyType: 'APARTMENT',
-      city: 'Muğla',
-      district: 'Marmaris',
-      area: 155,
-      roomCount: '3+1',
-      status: 'APPROVED',
-      images: [{ id: 1, url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=85' }],
-    },
-  },
-  {
-    listingId: 3,
-    createdAt: '2026-11-18T15:30:00.000Z',
-    listing: {
-      id: 3,
-      title: 'Sakin Bahçe Katı Daire',
-      price: '25000.00',
-      listingType: 'RENT',
-      propertyType: 'APARTMENT',
-      city: 'Ankara',
-      district: 'Çankaya',
-      area: 118,
-      roomCount: '2+1',
-      status: 'APPROVED',
-      images: [],
-    },
-  },
-  {
-    listingId: 2,
-    createdAt: '2026-11-10T09:00:00.000Z',
-    listing: {
-      id: 2,
-      title: 'Şehir Merkezinde Lüks Villa',
-      price: '32000000.00',
-      listingType: 'SALE',
-      propertyType: 'VILLA',
-      city: 'İstanbul',
-      district: 'Beşiktaş',
-      area: 420,
-      roomCount: '5+2',
-      status: 'REJECTED',
-      images: [{ id: 3, url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=900&q=85' }],
-    },
-  },
-]
 
 // Değerler Yağız'ın ilan formuyla aynıdır (ListingManagement.jsx).
 const LISTING_TYPE_LABELS = { SALE: 'Satılık', RENT: 'Kiralık' }
@@ -118,6 +60,7 @@ function FavoriteCard({ favorite, onRemove, removing }) {
 
 export default function FavoritesPage() {
   const { user, loading, sessionError, refreshSession, request } = useAuth()
+  const { removeFavorite } = useFavorites()
   const [state, setState] = useState(null)
   const [removingId, setRemovingId] = useState(null)
   const [actionError, setActionError] = useState('')
@@ -131,11 +74,7 @@ export default function FavoritesPage() {
     if (!userId) return
     const controller = new AbortController()
 
-    const load = USE_MOCK_DATA
-      ? Promise.resolve({ favorites: MOCK_FAVORITES })
-      : request('/favorites', { signal: controller.signal })
-
-    load
+    request('/favorites', { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setState({ userId, favorites: data.favorites })
       })
@@ -146,13 +85,12 @@ export default function FavoritesPage() {
     return () => controller.abort()
   }, [request, userId])
 
-  const removeFavorite = async (listingId) => {
+  const handleRemove = async (listingId) => {
     setActionError('')
     setRemovingId(listingId)
     try {
-      if (!USE_MOCK_DATA) {
-        await request(`/favorites/${listingId}`, { method: 'DELETE' })
-      }
+      // Paylaşılan favori durumu da güncellenir; böylece diğer sayfalardaki kalpler de boşalır.
+      await removeFavorite(listingId)
       setState((prev) => ({
         ...prev,
         favorites: prev.favorites.filter((item) => item.listingId !== listingId),
@@ -166,7 +104,7 @@ export default function FavoritesPage() {
 
   if (loading) return <main className="loading-page"><div className="loading-spinner" /> Oturum kontrol ediliyor...</main>
   if (sessionError) return <main className="container"><p role="alert">{sessionError}</p><button onClick={() => refreshSession()}>Tekrar dene</button></main>
-  if (!user) return <Navigate to="/giris" replace />
+  if (!user) return <Navigate to="/giris" replace state={{ message: 'Favorilerini görmek için giriş yapmalısın.' }} />
   if (!current) return <main className="loading-page"><div className="loading-spinner" /> Favoriler yükleniyor...</main>
 
   return (
@@ -197,7 +135,7 @@ export default function FavoritesPage() {
             <FavoriteCard
               key={favorite.listingId}
               favorite={favorite}
-              onRemove={removeFavorite}
+              onRemove={handleRemove}
               removing={removingId === favorite.listingId}
             />
           ))}

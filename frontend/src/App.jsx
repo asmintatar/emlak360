@@ -3,6 +3,7 @@ import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, use
 import AdminPanel from './pages/AdminPanel' 
 import { CreateListingPage, EditListingPage, MyListingsPage } from './pages/ListingManagement'
 import FavoritesPage from './pages/FavoritesPage'
+import { FavoritesProvider } from './features/favorites/FavoritesProvider'
 import { AuthProvider } from './auth'
 import { useAuth } from './useAuth'
 import { requestApi } from './api'
@@ -468,6 +469,7 @@ function PlaceholderPage({ title }) {
 export default function App() {
   return (
     <AuthProvider>
+      <FavoritesProvider>
       <BrowserRouter>
         <Header />
         <Routes>
@@ -485,6 +487,7 @@ export default function App() {
         </Routes>
         <Footer />
       </BrowserRouter>
+      </FavoritesProvider>
     </AuthProvider>
   )
 }

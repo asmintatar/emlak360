@@ -1,0 +1,758 @@
+/* İLAN LİSTELEME / DETAY STİLLERİ
+   Tüm sınıflar "listings-" önekiyle başlar; App.css (global) ile çakışmaz.
+   Renkler index.css'teki ortak değişkenlerden gelir (--teal, --line ...). */
+
+.listings-page {
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+
+/* ---------- Başlık ve arama ---------- */
+.listings-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.listings-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.listings-search {
+  width: min(520px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--muted);
+  box-shadow: 0 8px 24px rgba(37, 58, 68, 0.06);
+}
+
+.listings-search:focus-within {
+  border-color: var(--teal);
+}
+
+.listings-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+}
+
+.listings-search .button {
+  cursor: pointer;
+}
+
+/* ---------- Yerleşim: filtre paneli + sonuçlar ---------- */
+.listings-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.listings-filter-toggle {
+  display: none;
+}
+
+/* ---------- Filtre paneli ---------- */
+.listings-filters {
+  position: sticky;
+  top: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.listings-filters form {
+  display: grid;
+  gap: 14px;
+}
+
+.listings-filters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.listings-filters h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.listings-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  color: var(--teal);
+  background: none;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.listings-filters label,
+.listings-range > span,
+.listings-segment legend {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.listings-filters input,
+.listings-filters select,
+.listings-sort select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: 0;
+  color: var(--ink);
+  background: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.listings-filters input:focus,
+.listings-filters select:focus,
+.listings-sort select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(40, 123, 117, 0.12);
+}
+
+.listings-range {
+  display: grid;
+  gap: 6px;
+}
+
+.listings-range > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Satılık / Kiralık seçimi: radyo butonlarını bölmeli düğme gibi gösterir */
+.listings-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.listings-segment legend {
+  margin-bottom: 6px;
+}
+
+.listings-segment label {
+  display: block;
+  padding: 9px 4px;
+  border: 1px solid var(--line);
+  margin-left: -1px;
+  color: var(--muted);
+  background: white;
+  text-align: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.listings-segment label:first-of-type {
+  margin-left: 0;
+  border-radius: 7px 0 0 7px;
+}
+
+.listings-segment label:last-of-type {
+  border-radius: 0 7px 7px 0;
+}
+
+.listings-segment label.active {
+  position: relative;
+  border-color: var(--teal);
+  color: white;
+  background: var(--teal);
+}
+
+.listings-segment label:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.listings-segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.listings-apply {
+  width: 100%;
+  cursor: pointer;
+}
+
+/* ---------- Sonuçlar ---------- */
+.listings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.listings-toolbar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.listings-toolbar strong {
+  color: var(--ink);
+}
+
+.listings-loading-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.listings-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.listings-sort select {
+  width: auto;
+  cursor: pointer;
+}
+
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  transition: opacity 0.2s ease;
+}
+
+/* Yeni sonuç gelirken eskiler soluk görünür; sayfa zıplamaz */
+.listings-grid.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---------- Kart eklemeleri (temel stil App.css .listing-card) ---------- */
+.listings-card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.listings-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(37, 58, 68, 0.1);
+}
+
+.listings-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listings-card-link:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.listings-badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.listings-badge.sale {
+  background: var(--teal);
+}
+
+.listings-badge.rent {
+  background: #c27a1a;
+}
+
+.listings-no-image {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+/* ---------- Durum ekranları (yükleniyor / hata / boş) ---------- */
+.listings-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 56px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.listings-state h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.listings-state p {
+  max-width: 420px;
+  margin: 0;
+}
+
+.listings-state .alert {
+  font-size: 14px;
+}
+
+.listings-state .button {
+  cursor: pointer;
+}
+
+.listings-spin {
+  animation: listings-spin 0.9s linear infinite;
+}
+
+@keyframes listings-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Sayfalama ---------- */
+.listings-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 32px;
+}
+
+.listings-pagination button {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.listings-pagination button:hover:not(:disabled) {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.listings-pagination button.active {
+  border-color: var(--teal);
+  color: white;
+  background: var(--teal);
+}
+
+.listings-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.listings-count-pill {
+  min-width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: white;
+  background: var(--teal);
+  font-size: 12px;
+}
+
+/* ---------- Mobil uyum ---------- */
+@media (max-width: 900px) {
+  .listings-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .listings-search {
+    width: 100%;
+  }
+
+  .listings-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* Dar ekranda filtre paneli bir düğmenin arkasına gizlenir */
+  .listings-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    background: white;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .listings-filters {
+    display: none;
+    position: static;
+  }
+
+  .listings-filters.open {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .listings-page {
+    padding-top: 24px;
+  }
+
+  .listings-header h1 {
+    font-size: 26px;
+  }
+
+  .listings-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .listings-sort {
+    justify-content: space-between;
+  }
+
+  .listings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .listings-pagination button {
+    padding: 0 10px;
+  }
+}
+
+/* =====================================================
+   İLAN DETAY SAYFASI
+   ===================================================== */
+.listings-detail {
+  padding-top: 28px;
+  padding-bottom: 72px;
+}
+
+.listings-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 0;
+  border: 0;
+  color: var(--teal);
+  background: none;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+/* ---------- Galeri ---------- */
+.listings-gallery {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.listings-gallery-main {
+  height: 440px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.listings-gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listings-gallery-counter {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: white;
+  background: rgba(37, 58, 68, 0.75);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.listings-gallery-thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.listings-gallery-thumbs button {
+  width: 96px;
+  height: 68px;
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.listings-gallery-thumbs button.active {
+  border-color: var(--teal);
+  opacity: 1;
+}
+
+.listings-gallery-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Bilgi alanı ---------- */
+.listings-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 32px;
+  align-items: start;
+}
+
+.listings-detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.listings-badge.static {
+  position: static;
+}
+
+.listings-detail-type {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.listings-detail-main h1 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 30px;
+  letter-spacing: -0.8px;
+}
+
+.listings-detail-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.listings-detail-section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.listings-detail-section h2 {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: 19px;
+}
+
+.listings-detail-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.listings-detail-features div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.listings-detail-features dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.listings-detail-features dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 750;
+  text-align: right;
+}
+
+.listings-detail-description {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* ---------- Sağ sütun: fiyat kartı ve Leyla alanı ---------- */
+.listings-detail-side {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.listings-detail-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(37, 58, 68, 0.06);
+}
+
+.listings-detail-price-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.listings-detail-price {
+  margin: 4px 0 18px;
+  color: var(--teal);
+  font-size: 28px;
+  font-weight: 850;
+}
+
+.listings-detail-owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.listings-detail-owner small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.listings-detail-owner strong {
+  color: var(--ink);
+}
+
+.listings-detail-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--teal);
+  background: var(--surface);
+}
+
+.listings-detail-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Leyla'nın bileşenleri gelene kadar görünen yer tutucu */
+.listings-integration-slot {
+  display: grid;
+  gap: 4px;
+  padding: 22px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.listings-integration-slot strong {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .listings-gallery-main {
+    height: 320px;
+  }
+
+  .listings-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .listings-detail-side {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .listings-gallery-main {
+    height: 240px;
+  }
+
+  .listings-detail-main h1 {
+    font-size: 24px;
+  }
+
+  .listings-detail-features {
+    grid-template-columns: 1fr;
+  }
+}

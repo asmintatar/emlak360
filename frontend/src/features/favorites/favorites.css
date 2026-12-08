@@ -1,0 +1,54 @@
+/* FavoriteButton (Leyla)
+   Temel görünüm Nurşen'in App.css içindeki .favorite-button sınıfından gelir
+   (yuvarlak beyaz buton, position: absolute, sağ üst köşe). */
+
+/* Kübra'nın ilan kartı: buton bağlantının dışında, kartın sağ üst köşesinde durur. */
+.listings-card {
+  position: relative;
+}
+
+.favorite-button {
+  z-index: 2;
+  transition: transform 0.15s ease;
+}
+
+.favorite-button:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.favorite-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.favorite-button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Kübra'nın detay sayfası: galerinin sağ üst köşesi */
+.listings-detail-gallery {
+  position: relative;
+}
+
+.favorite-button.favorite-button-gallery {
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+}
+
+/* Kaydetme başarısız olursa kalbin altında kısa hata mesajı */
+.favorite-error {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  top: 56px;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--danger);
+  background: #fff5f4;
+  border: 1px solid #f0c1bc;
+  font-size: 12px;
+}

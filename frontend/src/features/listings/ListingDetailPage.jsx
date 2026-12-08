@@ -2,7 +2,7 @@
 // Kalite kararları:
 // - Yalnızca herkese açık bilgiler gösterilir: ilan sahibinin sadece adı (e-posta vb. yok).
 // - Geçersiz numara (400) ile bulunamayan/onaysız ilan (404) farklı mesaj alır.
-// - Favori ve iletişim işlevleri Leyla'nın sorumluluğundadır; burada yalnızca yer ayrılmıştır.
+// - Favori butonu ve iletişim formu Leyla'nın bileşenleridir (features/favorites, features/contact).
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -18,6 +18,8 @@ import {
   formatPrice,
   labelOf,
 } from './listingFormat.js'
+import FavoriteButton from '../favorites/FavoriteButton.jsx'
+import ContactForm from '../contact/ContactForm.jsx'
 import './listings.css'
 
 export default function ListingDetailPage() {
@@ -56,7 +58,10 @@ export default function ListingDetailPage() {
       <BackLink />
 
       {/* key: başka ilana geçilince galeri ilk görselden başlasın */}
-      <Gallery key={listing.id} images={(listing.images ?? []).map((image) => image.url)} title={listing.title} />
+      <div className="listings-detail-gallery">
+        <Gallery key={listing.id} images={(listing.images ?? []).map((image) => image.url)} title={listing.title} />
+        <FavoriteButton listingId={listing.id} className="favorite-button-gallery" />
+      </div>
 
       <div className="listings-detail-layout">
         <div className="listings-detail-main">
@@ -102,18 +107,8 @@ export default function ListingDetailPage() {
             <p className="listings-detail-date"><CalendarDays size={15} /> {formatDate(listing.createdAt)} tarihinde yayınlandı</p>
           </div>
 
-          {/*
-            ===== LEYLA İÇİN ENTEGRASYON ALANI =====
-            Favori butonu ve iletişim formu bileşenleri buraya eklenecek.
-            Kullanılabilecek bilgiler: listing.id (ilan numarası), listing.user.id (ilan sahibi).
-            Örnek: <FavoriteButton listingId={listing.id} />
-                   <ContactForm listingId={listing.id} ownerId={listing.user?.id} />
-            Bu kutu (data-integration-slot) bileşenler eklenince kaldırılabilir.
-          */}
-          <div className="listings-integration-slot" data-integration-slot="favorite-contact">
-            <strong>Favori ve iletişim alanı</strong>
-            <span>Leyla tarafından eklenecek</span>
-          </div>
+          {/* İletişim formu (Leyla): ilan sahibine giden mesajın alıcısını backend belirler. */}
+          <ContactForm listingId={listing.id} ownerId={listing.user?.id} />
         </aside>
       </div>
     </main>

@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import { useAuth } from '../../useAuth'
 import { useFavorites } from './useFavorites'
+import './favorites.css'
 
 export default function FavoriteButton({ listingId, className = '' }) {
   const { user } = useAuth()

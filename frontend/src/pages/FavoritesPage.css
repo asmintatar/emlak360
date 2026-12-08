@@ -74,16 +74,3 @@
   margin: 0 0 20px;
 }
 
-/* FavoriteButton hata mesajı (kart görselinin üzerinde, kalbin altında) */
-.favorite-error {
-  position: absolute;
-  right: 12px;
-  top: 56px;
-  max-width: 200px;
-  padding: 6px 10px;
-  border-radius: 7px;
-  color: var(--danger);
-  background: #fff5f4;
-  border: 1px solid #f0c1bc;
-  font-size: 12px;
-}

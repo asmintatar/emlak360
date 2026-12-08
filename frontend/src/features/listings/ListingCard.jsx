@@ -1,6 +1,7 @@
 // İLAN KARTI
 // Görsel tasarım Nurşen'in App.css'teki .listing-card sınıflarından gelir.
-// Favori butonu bilerek yok: favoriler Leyla'nın sorumluluğunda.
+// Favori butonu (Leyla): bağlantının (<Link>) dışına konur; buton bağlantı içinde olursa
+// tıklama detay sayfasına gider ve HTML açısından da geçersiz olur.
 import { Link } from 'react-router-dom'
 import { Home, ImageOff, MapPin, Square, Tag } from 'lucide-react'
 import {
@@ -12,6 +13,7 @@ import {
   formatPrice,
   labelOf,
 } from './listingFormat.js'
+import FavoriteButton from '../favorites/FavoriteButton.jsx'
 
 export default function ListingCard({ listing }) {
   const image = firstImageUrl(listing)
@@ -40,6 +42,7 @@ export default function ListingCard({ listing }) {
           </div>
         </div>
       </Link>
+      <FavoriteButton listingId={listing.id} />
     </article>
   )
 }

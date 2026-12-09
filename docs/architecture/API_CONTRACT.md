@@ -203,5 +203,5 @@ Kurallar:
 1. ~~Listing alan adları~~ — **Çözüldü:** Yağız'ın modeli kullanıldı (`id Int`, `userId`, `status: PENDING/APPROVED/REJECTED`, `listingType`, `propertyType`, `images`).
 2. ~~İlan silinince ilişkili kayıtlar~~ — **Uygulandı:** `onDelete: Cascade`. Yağız'ın ilan silme işlemi favorilenmiş/mesaj almış ilanlarda da çalışır.
 3. ~~Gönderenin e-postası~~ — **Onaylandı:** Gelen isteklerde gönderenin e-postası ilan sahibine gösteriliyor (geri dönüş için tek yol). Formda "Sana e-posta adresin üzerinden dönüş yapabilir" uyarısı var. Ekip farklı karar verirse yalnızca `/received` yanıtından `email` kaldırılır.
-4. **Ekip onayı bekliyor:** 429 hata kodu (spam sınırı) sözleşmeye eklendi.
-5. **Geçici karar (Kübra ile teyit edilecek):** Favorilenmiş ilan sonradan reddedilirse Favorilerim'de gri ve "Yayında değil" etiketiyle kalır, detay sayfasına bağlantı verilmez.
+4. **Karar:** Spam sınırı aşıldığında 429 hata kodu döner (aynı ilana 24 saatte 1, saatte en fazla 10 istek).
+5. **Karar:** Favorilenmiş ilan sonradan reddedilirse Favorilerim'de gri ve "Yayında değil" etiketiyle kalır, detay sayfasına bağlantı verilmez.

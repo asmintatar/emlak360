@@ -53,6 +53,6 @@ model ContactRequest {
 
 - **Tekrar favori engeli:** `@@unique([userId, listingId])` aynı kullanıcı–ilan çiftinin ikinci kez eklenmesini veritabanı seviyesinde engeller. Prisma bu durumda `P2002` hatası verir, API bunu 409'a çevirir.
 - **Alıcı ayrıca saklanmaz:** İletişim isteğinin alıcısı `listing.userId` üzerinden bulunur. Böylece "alıcı" bilgisinin tek kaynağı ilan sahipliği olur ve iki bilgi birbiriyle çelişemez. Gelen istekler sorgusu: ilan sahibi = giriş yapan kullanıcı.
-- **Silme davranışı:** Kullanıcı veya ilan silinirse ilgili favoriler ve iletişim istekleri de silinir (`onDelete: Cascade`). Yağız ile teyit edilecek.
+- **Silme davranışı:** Kullanıcı veya ilan silinirse ilgili favoriler ve iletişim istekleri de silinir (`onDelete: Cascade`). Uygulandı.
 - **Spam kontrolü için indeksler:** `[senderId, createdAt]` "son 1 saatte kaç istek attı" sorgusunu, `[listingId, senderId, createdAt]` "bu ilana son 24 saatte istek attı mı" sorgusunu hızlandırır.
 - **Mesaj uzunluğu:** Veritabanında en fazla 1000 karakter (`VarChar(1000)`). Asıl doğrulama (10–1000 karakter, trim) API katmanında zod ile yapılır.

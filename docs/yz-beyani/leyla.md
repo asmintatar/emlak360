@@ -20,7 +20,7 @@ Claude, kendi bulut çalışma alanında GitHub deposunu yalnızca okuma yetkisi
 
 **Faz 3–4. Görev 6: İletişim, Favoriler ve Entegrasyon**
 
-- **26–30 Kasım:** Mevcut kod tabanını, ekip rehberini ve görev kapsamını inceledim. projedeki Listing modeli henüz hazır olmadığından, bu modele doğrudan bağlı olmayan çalışmaları önceliklendirdim. Bu kapsamda API sözleşmesi ve Prisma modeli taslakları ile sahte veri kullanan Favorilerim sayfası üzerinde çalıştım.
+- **26–30 Kasım:** Mevcut kod tabanını, ekip rehberini ve görev kapsamını inceledim. Projedeki Listing modeli henüz hazır olmadığından, bu modele doğrudan bağlı olmayan çalışmaları önceliklendirdim. Bu kapsamda API sözleşmesi ve Prisma modeli taslakları ile sahte veri kullanan Favorilerim sayfası üzerinde çalıştım.
 
 - **8–9 Aralık:** Ekip üyelerinin ilgili PR'larının develop branch'ine birleştirilmesinin ardından güncel develop branch'ini kendi branch'ime aldım. Favoriler ve iletişim modüllerinin backend ve frontend geliştirmelerini tamamladım; ilgili ekranların ilgili frontend sayfalarıyla entegrasyonunu gerçekleştirdim. DREAD risk analizini hazırladım ve PR \#19'u açtım.
 

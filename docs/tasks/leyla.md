@@ -277,7 +277,7 @@ Leyla'nın sorumluluğu favoriler, iletişim ve entegrasyon koordinasyonudur.
 - [x] Gönderilen iletişim istekleri görüntülenebiliyor.
 - [x] Başka kullanıcıların iletişim kayıtlarına erişilemiyor.
 - [x] Spam ve kötüye kullanım kontrolleri uygulandı.
-- [ ] Favori ve iletişim ekranları mobil uyumlu. *(Mobil CSS kuralları var; gerçek cihazda veya dar ekranda test edilmedi.)*
+- [x] Favori ve iletişim ekranları mobil uyumlu. *(iPhone 17 simülatöründe 6/6 kontrol geçti.)*
 - [x] Mevcut kullanıcı ve ilan modelleriyle entegrasyon tamamlandı.
 - [x] Temel entegrasyon senaryoları test edildi.
 - [x] İlgili DİR risk analizleri hazırlandı.
@@ -317,10 +317,11 @@ Leyla, kendi yapay zekâ asistanıyla birlikte:
 - Ön yüz: 73/73 (Nurşen'in ve Kübra'nın testleri dahil).
 - Mutasyon denemesi: bilerek bozulan 8 güvenlik kontrolünün 8'i testlerce yakalandı.
 - Uçtan uca tarayıcı testi (iki hesap, gerçek veritabanı): 10/10 adım geçti. Ayrıntı: `docs/dir/leyla.md`.
+- Mobil görünüm (iPhone 17 simülatörü): 6/6 ekran geçti.
 
 ### Bilinen eksikler
 - Ana sayfadaki "Öne çıkan ilanlar" kartları sahte veri ve görsel bir kalp kullanıyor; favoriye kaydetmiyor. Nurşen ile konuşulacak.
-- Mobil görünüm gerçek cihazda test edilmedi.
+- Giriş formunda iPhone yakınlaştırması görüldü (bu görevin kapsamı dışında, ekip rehberinde not edildi).
 - Spam sınırları hesap başına; çoklu hesapla aşılabilir (e-posta doğrulaması/CAPTCHA önerildi).
 - Otomatik test altyapısı (CI) yok; testler birleştirmeden önce elle çalıştırılmalı.
 

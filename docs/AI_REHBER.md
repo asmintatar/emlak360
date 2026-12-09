@@ -892,6 +892,7 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 - Ön yüz (Vitest): 73/73 (Nurşen'in ve Kübra'nın testleri dahil; 5 entegrasyon testi).
 - Mutasyon denemesi: 8/8 güvenlik kontrolü bozulduğunda testler yakaladı.
 - Uçtan uca tarayıcı testi (iki hesap, yerel PostgreSQL): 10/10 adım geçti.
+- Mobil görünüm (iPhone 17 simülatörü): 6/6 ekran geçti.
 
 #### DİR risk değerlendirmeleri
 
@@ -903,7 +904,6 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 #### Bilinen eksikler
 
 - Ana sayfa "Öne çıkan ilanlar" kartları sahte veri ve görsel kalp kullanıyor (kaydetmiyor).
-- Mobil görünüm gerçek cihazda test edilmedi.
 - Spam sınırları hesap başına; çoklu hesapla aşılabilir.
 - CI (otomatik test) yok.
 
@@ -913,6 +913,7 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 - **Nurşen:** Ana sayfadaki sahte kalp kalite testinde hata olarak bulundu; kartlar gerçek ilanlarla değiştirilirse `FavoriteButton` doğrudan kullanılabilir (`<FavoriteButton listingId={listing.id} />`).
 - **Zemzem:** Spam önlemini güçlendirmek için kayıtta e-posta doğrulaması önerilir.
 - **Asmin:** Test senaryoları ve uçtan uca test adımları `docs/dir/leyla.md` içinde.
+- **Giriş formunun sahibi:** iPhone simülatöründe şifre kutusuna dokununca ekran yakınlaşıp geri uzaklaşmadı. Kutuların yazı boyutu 13 piksel; iPhone 16 pikselden küçük kutularda bunu yapabiliyor. Telefon ekranında 16 piksel yapmak önerilir.
 
 ---
 12. YAPAY ZEKÂ ASİSTANLARI İÇİN ZORUNLU TALİMATLAR

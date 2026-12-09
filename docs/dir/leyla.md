@@ -264,3 +264,18 @@ Leyla Erdemir tarafından kendi bilgisayarında, yerel PostgreSQL veritabanı ve
 | E2E-10 | Hesap A kendi ilanının detayı | Form yerine "Bu senin ilanın" bilgisi | Geçti |
 
 Bu test Risk 7 (yalnızca kendi kayıtlarına erişim), Risk 8 (24 saat sınırı), Risk 10 (altı modülün birlikte çalışması) ve Ek Risk L1'in (e-postanın yalnızca ilan sahibine gösterilmesi) önlemlerini gerçek veritabanıyla doğrular. Kalan puanlarda değişiklik yapılmadı.
+
+## Mobil görünüm testi (9 Aralık 2026)
+
+Leyla Erdemir tarafından Safari'nin "Simülatör ile Aç" özelliğiyle **iPhone 17 simülatöründe (iOS 26.4)** yapıldı. Her ekranda yatay taşma (sağa kaydırma), metin taşması ve buton kullanılabilirliği kontrol edildi. Kodda değişiklik yapılmadı.
+
+| # | Ekran | Hesap | Sonuç |
+|---|---|---|---|
+| MOB-01 | Menü (Favoriler, Mesajlar bağlantıları) | Hesap A | Geçti |
+| MOB-02 | Favoriler (kart, kalp, özellikler) | Hesap A | Geçti |
+| MOB-03 | Mesajlar → Gelen (gönderen adı, e-postası, mesaj) | Hesap A | Geçti |
+| MOB-04 | İlan detayı, ilan sahibi görünümü ("Bu senin ilanın") | Hesap A | Geçti |
+| MOB-05 | Mesajlar → Gönderilen (ilan sahibi e-postası yok) | Hesap B | Geçti |
+| MOB-06 | İlan detayı, iletişim formu (sayaç, tam genişlikte Gönder butonu, mesaj kutusuna dokunma) | Hesap B | Geçti |
+
+**Gözlem (bu görevin kapsamı dışında):** Giriş sayfasındaki şifre kutusuna dokununca ekran yakınlaştı ve geri uzaklaşmadı. iPhone, yazı boyutu 16 pikselden küçük kutularda bunu yapabilir (giriş formundaki kutular 13 piksel). İletişim formundaki mesaj kutusunda bu yakınlaşma görülmedi. Durum ekip rehberinde not edildi.

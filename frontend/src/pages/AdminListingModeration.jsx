@@ -1,93 +1,142 @@
-
-import { useEffect, useState } from 'react'
+﻿
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Search, RefreshCw, ChevronLeft, ChevronRight,
+  Eye, CheckCircle2, XCircle, ImageOff
+} from 'lucide-react'
 import './AdminListingModeration.css'
 
-const API_URL = 'http://localhost:5000'
-
-const tr = {
-  title: '\u0130lan Denetimi',
-  statusLabel: '\u0130lan durumu',
-  owner: '\u0130lan sahibi',
-  loading: '\u0130lanlar y\u00fckleniyor...',
-  loadError: '\u0130lanlar y\u00fcklenemedi.',
-  pending: 'Onay Bekleyenler',
-  approved: 'Onaylananlar',
-  rejected: 'Reddedilenler',
-  noListings: 'Bu durumda ilan bulunmuyor.',
-  unknown: 'Bilinmiyor',
-  approve: 'Onayla',
-  reject: 'Reddet',
-  processing: '\u0130\u015fleniyor...',
-  approveSuccess: '\u0130lan ba\u015far\u0131yla onayland\u0131.',
-  rejectSuccess: '\u0130lan ba\u015far\u0131yla reddedildi.',
-  actionError: '\u0130\u015flem ger\u00e7ekle\u015ftirilemedi.',
-}
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const PAGE_SIZE = 8
 
 const statusLabels = {
   PENDING: 'Onay Bekliyor',
-  APPROVED: 'Onayland\u0131',
-  REJECTED: 'Reddedildi',
+  APPROVED: 'Onaylandı',
+  REJECTED: 'Reddedildi'
 }
 
-export default function AdminListingModeration() {
+const formatPrice = (price) =>
+  new Intl.NumberFormat('tr-TR', {
+    style: 'currency',
+    currency: 'TRY',
+    maximumFractionDigits: 0
+  }).format(Number(price) || 0)
+
+const formatDate = (date) =>
+  date ? new Date(date).toLocaleDateString('tr-TR') : '—'
+
+function getImageUrl(url) {
+  if (!url || typeof url !== 'string') return null
+  if (url.startsWith('/')) return `${API_URL}${url}`
+  if (/^https?:\/\//i.test(url)) return url
+  return null
+}
+
+export default function AdminListingModeration({ onStatsChange }) {
   const [listings, setListings] = useState([])
+  const [status, setStatus] = useState('PENDING')
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState('newest')
+  const [page, setPage] = useState(1)
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busyId, setBusyId] = useState(null)
-  const [status, setStatus] = useState('PENDING')
+  const [selectedListing, setSelectedListing] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    let active = true
+    const controller = new AbortController()
 
     async function loadListings() {
       setLoading(true)
       setError('')
-      setListings([])
 
       try {
+        const query = new URLSearchParams()
+        if (status !== 'ALL') query.set('status', status)
+
         const response = await fetch(
-          `${API_URL}/api/admin/listings?status=${status}`,
-          { credentials: 'include' }
+          `${API_URL}/api/admin/listings?${query.toString()}`,
+          {
+            credentials: 'include',
+            signal: controller.signal
+          }
         )
 
         if (!response.ok) {
-          throw new Error(tr.loadError)
+          throw new Error('İlanlar yüklenemedi.')
         }
 
         const data = await response.json()
-
-        if (active) {
-          setListings(data.listings)
-        }
+        setListings(Array.isArray(data.listings) ? data.listings : [])
       } catch (err) {
-        if (active) {
+        if (!controller.signal.aborted) {
+          setError(err.message || 'Bir hata oluştu.')
           setListings([])
-          setError(err.message)
         }
       } finally {
-        if (active) {
-          setLoading(false)
-        }
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     loadListings()
+    return () => controller.abort()
+  }, [status, reloadKey])
 
-    return () => {
-      active = false
-    }
-  }, [status])
+  const filteredListings = useMemo(() => {
+    const keyword = search.trim().toLocaleLowerCase('tr-TR')
+
+    const result = listings.filter((listing) => {
+      const searchable = [
+        listing.title,
+        listing.city,
+        listing.district,
+        listing.user?.name,
+        listing.user?.email,
+        String(listing.id)
+      ].join(' ').toLocaleLowerCase('tr-TR')
+
+      return searchable.includes(keyword)
+    })
+
+    return result.sort((a, b) => {
+      if (sort === 'oldest') {
+        return new Date(a.createdAt) - new Date(b.createdAt)
+      }
+      if (sort === 'priceHigh') {
+        return Number(b.price) - Number(a.price)
+      }
+      if (sort === 'priceLow') {
+        return Number(a.price) - Number(b.price)
+      }
+      return new Date(b.createdAt) - new Date(a.createdAt)
+    })
+  }, [listings, search, sort])
+
+  const pageCount = Math.max(
+    1,
+    Math.ceil(filteredListings.length / PAGE_SIZE)
+  )
+  const currentPage = Math.min(page, pageCount)
+
+  const visibleListings = filteredListings.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  )
+
+  function refresh() {
+    setReloadKey((value) => value + 1)
+    setMessage('')
+  }
 
   async function moderateListing(id, action) {
-    const actionText =
-      action === 'approve' ? 'onaylamak' : 'reddetmek'
+    const verb = action === 'approve' ? 'onaylamak' : 'reddetmek'
 
-    const confirmed = window.confirm(
-      `Bu ilan\u0131 ${actionText} istedi\u011finizden emin misiniz?`
-    )
-
-    if (!confirmed) return
+    if (!window.confirm(`Bu ilanı ${verb} istediğinize emin misiniz?`)) {
+      return
+    }
 
     setBusyId(id)
     setError('')
@@ -98,63 +147,98 @@ export default function AdminListingModeration() {
         `${API_URL}/api/admin/listings/${id}/${action}`,
         {
           method: 'PATCH',
-          credentials: 'include',
+          credentials: 'include'
         }
       )
 
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || tr.actionError)
+        throw new Error(data.message || 'İşlem başarısız.')
       }
 
       setListings((previous) =>
         previous.filter((listing) => listing.id !== id)
       )
 
+      setSelectedListing(null)
+
       setMessage(
         action === 'approve'
-          ? tr.approveSuccess
-          : tr.rejectSuccess
+          ? 'İlan başarıyla onaylandı.'
+          : 'İlan başarıyla reddedildi.'
       )
+
+      onStatsChange?.()
     } catch (err) {
-      setError(err.message)
+      setError(err.message || 'İşlem gerçekleştirilemedi.')
     } finally {
       setBusyId(null)
     }
   }
 
   return (
-    <section className="admin-card">
-      <h2>{tr.title}</h2>
+    <section className="admin-card moderation-v2">
+      <div className="moderation-v2-header">
+        <div>
+          <h2>İlan Denetimi</h2>
+          <p>İlanları inceleyin, arayın ve yönetin.</p>
+        </div>
 
-      <div className="moderation-toolbar">
-        <label htmlFor="moderation-status">
-          {tr.statusLabel}
+        <button
+          type="button"
+          className="moderation-v2-refresh"
+          onClick={refresh}
+          disabled={loading}
+        >
+          <RefreshCw size={17} />
+          Yenile
+        </button>
+      </div>
+
+      <div className="moderation-v2-filters">
+        <label className="moderation-v2-search">
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="İlan, şehir veya ilan sahibi ara..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+          />
         </label>
 
         <select
-          id="moderation-status"
+          aria-label="İlan durumu"
           value={status}
-          onChange={(event) => {
+          onChange={(e) => {
+            setStatus(e.target.value)
+            setPage(1)
             setMessage('')
-            setError('')
-            setStatus(event.target.value)
           }}
         >
-          <option value="PENDING">{tr.pending}</option>
-          <option value="APPROVED">{tr.approved}</option>
-          <option value="REJECTED">{tr.rejected}</option>
+          <option value="ALL">Tüm İlanlar</option>
+          <option value="PENDING">Onay Bekleyenler</option>
+          <option value="APPROVED">Onaylananlar</option>
+          <option value="REJECTED">Reddedilenler</option>
+        </select>
+
+        <select
+          aria-label="Sıralama"
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value)
+            setPage(1)
+          }}
+        >
+          <option value="newest">En Yeni</option>
+          <option value="oldest">En Eski</option>
+          <option value="priceHigh">En Yüksek Fiyat</option>
+          <option value="priceLow">En Düşük Fiyat</option>
         </select>
       </div>
-
-      {loading && <p>{tr.loading}</p>}
-
-      {error && (
-        <p role="alert" className="moderation-error">
-          {error}
-        </p>
-      )}
 
       {message && (
         <p role="status" className="moderation-success">
@@ -162,70 +246,221 @@ export default function AdminListingModeration() {
         </p>
       )}
 
-      {!loading && !error && listings.length === 0 && (
-        <p>{tr.noListings}</p>
+      {error && (
+        <p role="alert" className="moderation-error">
+          {error}
+        </p>
       )}
 
-      {!loading && !error && listings.map((listing) => (
-        <article
-          className="moderation-item"
-          key={listing.id}
-        >
-          <div>
-            <h3>{listing.title}</h3>
-
-            <p>
-              {listing.city} / {listing.district}
-            </p>
-
-            <p>
-              Fiyat:{' '}
-              {Number(listing.price).toLocaleString('tr-TR')} TL
-            </p>
-
-            <p>
-              {tr.owner}: {listing.user?.name || tr.unknown}
-            </p>
-
-            <p>
-              Durum:{' '}
-              <strong>
-                {statusLabels[listing.status] || listing.status}
-              </strong>
-            </p>
+      {loading ? (
+        <p>İlanlar yükleniyor...</p>
+      ) : (
+        <>
+          <div className="moderation-v2-count">
+            {filteredListings.length} ilan bulundu
           </div>
 
-          {listing.status === 'PENDING' && (
-            <div className="moderation-actions">
+          {filteredListings.length === 0 ? (
+            <p>Seçilen kriterlere uygun ilan bulunamadı.</p>
+          ) : (
+            <div className="moderation-v2-table-wrap">
+              <table className="moderation-v2-table">
+                <thead>
+                  <tr>
+                    <th>İlan</th>
+                    <th>İlan Sahibi</th>
+                    <th>Fiyat</th>
+                    <th>Durum</th>
+                    <th>Tarih</th>
+                    <th>İşlem</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {visibleListings.map((listing) => {
+                    const thumbnail = getImageUrl(listing.images?.[0]?.url)
+
+                    return (
+                      <tr key={listing.id}>
+                        <td>
+                          <div className="moderation-v2-listing">
+                            {thumbnail ? (
+                              <img
+                                src={thumbnail}
+                                alt=""
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="moderation-v2-placeholder">
+                                <ImageOff size={21} />
+                              </div>
+                            )}
+
+                            <div>
+                              <strong>{listing.title}</strong>
+                              <small>
+                                {listing.city} / {listing.district}
+                              </small>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <strong>{listing.user?.name || 'Bilinmiyor'}</strong>
+                          <small>{listing.user?.email}</small>
+                        </td>
+
+                        <td>{formatPrice(listing.price)}</td>
+
+                        <td>
+                          <span
+                            className={`moderation-v2-status ${listing.status.toLowerCase()}`}
+                          >
+                            {statusLabels[listing.status] || listing.status}
+                          </span>
+                        </td>
+
+                        <td>{formatDate(listing.createdAt)}</td>
+
+                        <td>
+                          <button
+                            className="moderation-v2-detail-button"
+                            type="button"
+                            onClick={() => setSelectedListing(listing)}
+                          >
+                            <Eye size={16} />
+                            İncele
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {pageCount > 1 && (
+            <div className="moderation-v2-pagination">
               <button
                 type="button"
-                className="moderation-approve"
-                disabled={busyId !== null}
-                onClick={() =>
-                  moderateListing(listing.id, 'approve')
-                }
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
               >
-                {busyId === listing.id
-                  ? tr.processing
-                  : tr.approve}
+                <ChevronLeft size={18} />
+                Önceki
               </button>
+
+              <span>Sayfa {currentPage} / {pageCount}</span>
 
               <button
                 type="button"
-                className="moderation-reject"
-                disabled={busyId !== null}
-                onClick={() =>
-                  moderateListing(listing.id, 'reject')
-                }
+                disabled={currentPage === pageCount}
+                onClick={() => setPage(currentPage + 1)}
               >
-                {busyId === listing.id
-                  ? tr.processing
-                  : tr.reject}
+                Sonraki
+                <ChevronRight size={18} />
               </button>
             </div>
           )}
-        </article>
-      ))}
+        </>
+      )}
+
+      {selectedListing && (
+        <div
+          className="moderation-v2-overlay"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setSelectedListing(null)
+            }
+          }}
+        >
+          <div
+            className="moderation-v2-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="moderation-detail-title"
+          >
+            <div className="moderation-v2-modal-header">
+              <h2 id="moderation-detail-title">İlan Detayları</h2>
+              <button
+                type="button"
+                onClick={() => setSelectedListing(null)}
+                aria-label="Kapat"
+              >
+                ✕
+              </button>
+            </div>
+
+            <h3>{selectedListing.title}</h3>
+
+            {selectedListing.images?.length > 0 && (
+              <div className="moderation-v2-gallery">
+                {selectedListing.images.map((img) => {
+                  const src = getImageUrl(img.url)
+                  return src ? (
+                    <img
+                      key={img.id}
+                      src={src}
+                      alt="İlan fotoğrafı"
+                      loading="lazy"
+                    />
+                  ) : null
+                })}
+              </div>
+            )}
+
+            <div className="moderation-v2-details">
+              <p><strong>İlan No:</strong> {selectedListing.id}</p>
+              <p><strong>Şehir:</strong> {selectedListing.city}</p>
+              <p><strong>İlçe:</strong> {selectedListing.district}</p>
+              <p><strong>Fiyat:</strong> {formatPrice(selectedListing.price)}</p>
+              <p><strong>Alan:</strong> {selectedListing.area} m²</p>
+              <p><strong>Oda:</strong> {selectedListing.roomCount || '—'}</p>
+              <p><strong>İlan Sahibi:</strong> {selectedListing.user?.name || '—'}</p>
+              <p><strong>E-posta:</strong> {selectedListing.user?.email || '—'}</p>
+              <p><strong>Durum:</strong> {statusLabels[selectedListing.status]}</p>
+              <p><strong>Tarih:</strong> {formatDate(selectedListing.createdAt)}</p>
+            </div>
+
+            <div className="moderation-v2-description">
+              <strong>Açıklama</strong>
+              <p>{selectedListing.description}</p>
+            </div>
+
+            {selectedListing.status === 'PENDING' && (
+              <div className="moderation-v2-actions">
+                <button
+                  type="button"
+                  className="moderation-approve"
+                  disabled={busyId !== null}
+                  onClick={() =>
+                    moderateListing(selectedListing.id, 'approve')
+                  }
+                >
+                  <CheckCircle2 size={18} />
+                  {busyId === selectedListing.id
+                    ? 'İşleniyor...'
+                    : 'İlanı Onayla'}
+                </button>
+
+                <button
+                  type="button"
+                  className="moderation-reject"
+                  disabled={busyId !== null}
+                  onClick={() =>
+                    moderateListing(selectedListing.id, 'reject')
+                  }
+                >
+                  <XCircle size={18} />
+                  İlanı Reddet
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

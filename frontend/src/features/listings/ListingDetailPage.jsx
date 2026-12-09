@@ -150,7 +150,9 @@ function Gallery({ images, title }) {
       </div>
       {images.length > 1 && (
         <div className="listings-gallery-thumbs">
-          {images.map((src, index) => (
+          {images.map((src, index) => ({ src, index }))
+  .filter(({ index }) => index !== active)
+  .map(({ src, index }) => (
             <button
               key={src + index}
               type="button"

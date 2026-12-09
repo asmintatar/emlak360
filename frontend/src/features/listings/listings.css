@@ -756,3 +756,81 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Emlak360 - Yeni ilan detay galerisi */
+
+.listings-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.listings-gallery-main {
+    height: 440px;
+    min-width: 0;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+    .listings-gallery-main img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.listings-gallery-thumbs {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 215px;
+    gap: 10px;
+    height: 440px;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+    .listings-gallery-thumbs button {
+        width: 100%;
+        height: 215px;
+        min-width: 0;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        padding: 0;
+        opacity: 1;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .listings-gallery-thumbs img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .listings-gallery-thumbs button:hover {
+        border-color: var(--teal);
+    }
+
+/* Telefon ekranları */
+@media (max-width: 768px) {
+    .listings-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .listings-gallery-main {
+        height: 280px;
+    }
+
+    .listings-gallery-thumbs {
+        display: flex;
+        height: 90px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+        .listings-gallery-thumbs button {
+            flex: 0 0 120px;
+            height: 90px;
+        }
+}

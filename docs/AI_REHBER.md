@@ -861,6 +861,7 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 **Tarih:** 9 Aralık 2026  
 **Branch:** feature/favorites-contact  
 **Durum:** Kod tamamlandı; otomatik testler ve iki hesapla uçtan uca tarayıcı testi geçti. PR inceleme bekliyor.  
+**İlgili Issue:** Bu görev için açılmış bir Issue yok.  
 **Pull Request:** #19 (develop'a)
 
 #### Yapılan çalışmalar

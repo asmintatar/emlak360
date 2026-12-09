@@ -1123,6 +1123,14 @@ app.delete(
 const { createListingsRouter } = require("./listings/listingsRouter");
 app.use("/api/listings", createListingsRouter(prisma));
 
+// Favoriler (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/favorites/favoritesRouter.js
+const { createFavoritesRouter } = require("./favorites/favoritesRouter");
+app.use("/api/favorites", createFavoritesRouter(prisma, requireAuth));
+
+// İletişim istekleri (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/contactRequests/contactRequestsRouter.js
+const { createContactRequestsRouter } = require("./contactRequests/contactRequestsRouter");
+app.use("/api/contact-requests", createContactRequestsRouter(prisma, requireAuth));
+
 module.exports = {
   app,
   requireAuth,

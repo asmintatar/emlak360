@@ -17,85 +17,85 @@ Leyla, favori ve iletişim özelliklerinin hem backend hem frontend geliştirmes
 
 ### A. Favoriler veritabanı modeli
 
-- [ ] Prisma üzerinde `Favorite` modeli oluşturmak.
-- [ ] Favori kayıtlarını `User` ve `Listing` modelleriyle ilişkilendirmek.
-- [ ] Aynı kullanıcının aynı ilanı birden fazla kez favorilerine eklemesini engellemek.
-- [ ] Favori kayıtlarının oluşturulma tarihini saklamak.
-- [ ] Kullanıcı veya ilan silindiğinde ilişkili favorilerin nasıl yönetileceğini belirlemek.
-- [ ] Gerekli Prisma migration işlemlerini gerçekleştirmek.
+- [x] Prisma üzerinde `Favorite` modeli oluşturmak.
+- [x] Favori kayıtlarını `User` ve `Listing` modelleriyle ilişkilendirmek.
+- [x] Aynı kullanıcının aynı ilanı birden fazla kez favorilerine eklemesini engellemek.
+- [x] Favori kayıtlarının oluşturulma tarihini saklamak.
+- [x] Kullanıcı veya ilan silindiğinde ilişkili favorilerin nasıl yönetileceğini belirlemek.
+- [x] Gerekli Prisma migration işlemlerini gerçekleştirmek.
 
 ### B. Favorilere ilan ekleme ve çıkarma
 
-- [ ] `POST /api/favorites` endpoint'ini geliştirmek.
-- [ ] `DELETE /api/favorites/:listingId` endpoint'ini geliştirmek.
-- [ ] Yalnızca giriş yapmış kullanıcıların favori işlemi yapmasını sağlamak.
-- [ ] Favorilere eklenen ilanı kullanıcı hesabıyla ilişkilendirmek.
-- [ ] Favoriden çıkarma işlemini gerçekleştirmek.
-- [ ] Aynı ilan için tekrarlanan favori kayıtlarını engellemek.
-- [ ] Başka kullanıcının favorilerini değiştirmeyi engellemek.
+- [x] `POST /api/favorites` endpoint'ini geliştirmek.
+- [x] `DELETE /api/favorites/:listingId` endpoint'ini geliştirmek.
+- [x] Yalnızca giriş yapmış kullanıcıların favori işlemi yapmasını sağlamak.
+- [x] Favorilere eklenen ilanı kullanıcı hesabıyla ilişkilendirmek.
+- [x] Favoriden çıkarma işlemini gerçekleştirmek.
+- [x] Aynı ilan için tekrarlanan favori kayıtlarını engellemek.
+- [x] Başka kullanıcının favorilerini değiştirmeyi engellemek.
 
 ### C. Favorilerim sayfası
 
-- [ ] `GET /api/favorites` endpoint'ini geliştirmek.
-- [ ] Kullanıcının favori ilanlarını getirmek.
-- [ ] Favorilerim sayfasını oluşturmak.
-- [ ] Favori ilanları kartlar hâlinde göstermek.
-- [ ] Favori ilanından detay sayfasına yönlendirmek.
-- [ ] Favoriden çıkarma butonu eklemek.
-- [ ] Favori ilan bulunmadığında uygun bilgilendirme göstermek.
+- [x] `GET /api/favorites` endpoint'ini geliştirmek.
+- [x] Kullanıcının favori ilanlarını getirmek.
+- [x] Favorilerim sayfasını oluşturmak.
+- [x] Favori ilanları kartlar hâlinde göstermek.
+- [x] Favori ilanından detay sayfasına yönlendirmek.
+- [x] Favoriden çıkarma butonu eklemek.
+- [x] Favori ilan bulunmadığında uygun bilgilendirme göstermek.
 
 ### D. İlan detayında favori butonu
 
-- [ ] Kübra'nın geliştirdiği ilan detay sayfasına favori bileşeni eklemek.
-- [ ] İlanın favorilerde olup olmadığını göstermek.
-- [ ] Favoriye ekleme ve çıkarma işlemlerini arayüzden gerçekleştirmek.
-- [ ] İşlem sonrasında buton durumunu güncellemek.
-- [ ] Giriş yapmamış kullanıcıya giriş yapması gerektiğini bildirmek.
+- [x] Kübra'nın geliştirdiği ilan detay sayfasına favori bileşeni eklemek.
+- [x] İlanın favorilerde olup olmadığını göstermek.
+- [x] Favoriye ekleme ve çıkarma işlemlerini arayüzden gerçekleştirmek.
+- [x] İşlem sonrasında buton durumunu güncellemek.
+- [x] Giriş yapmamış kullanıcıya giriş yapması gerektiğini bildirmek.
 
 **Not:** İlan detay sayfasının tamamını yeniden geliştirme. Yalnızca favori özelliğini mevcut sayfaya entegre et.
 
 ### E. İlan sahibine iletişim isteği gönderme
 
-- [ ] Prisma üzerinde `ContactRequest` modeli oluşturmak.
-- [ ] İletişim isteğini gönderen kullanıcıyı belirlemek.
-- [ ] İsteğin gönderildiği ilanı ilişkilendirmek.
-- [ ] İlan sahibinin isteği alabilmesini sağlamak.
-- [ ] İletişim mesajı için gerekli alanları belirlemek.
-- [ ] `POST /api/contact-requests` endpoint'ini geliştirmek.
-- [ ] Mesaj içeriğini doğrulamak.
-- [ ] Boş veya geçersiz mesajları reddetmek.
-- [ ] Kullanıcıların kendi ilanlarına iletişim isteği göndermesini engellemek.
-- [ ] Tekrarlanan veya aşırı iletişim isteklerine karşı kontroller uygulamak.
+- [x] Prisma üzerinde `ContactRequest` modeli oluşturmak.
+- [x] İletişim isteğini gönderen kullanıcıyı belirlemek.
+- [x] İsteğin gönderildiği ilanı ilişkilendirmek.
+- [x] İlan sahibinin isteği alabilmesini sağlamak.
+- [x] İletişim mesajı için gerekli alanları belirlemek.
+- [x] `POST /api/contact-requests` endpoint'ini geliştirmek.
+- [x] Mesaj içeriğini doğrulamak.
+- [x] Boş veya geçersiz mesajları reddetmek.
+- [x] Kullanıcıların kendi ilanlarına iletişim isteği göndermesini engellemek.
+- [x] Tekrarlanan veya aşırı iletişim isteklerine karşı kontroller uygulamak.
 
 ### F. Gelen ve gönderilen iletişim istekleri
 
-- [ ] `GET /api/contact-requests/received` endpoint'ini geliştirmek.
-- [ ] `GET /api/contact-requests/sent` endpoint'ini geliştirmek.
-- [ ] Gelen iletişim istekleri sayfasını oluşturmak.
-- [ ] Gönderilen iletişim istekleri sayfasını oluşturmak.
-- [ ] Mesaj içeriğini, ilgili ilanı ve gerekli kullanıcı bilgilerini göstermek.
-- [ ] Kullanıcıların yalnızca kendileriyle ilgili iletişim kayıtlarını görüntülemesini sağlamak.
-- [ ] Boş mesaj listeleri için uygun bilgilendirme göstermek.
+- [x] `GET /api/contact-requests/received` endpoint'ini geliştirmek.
+- [x] `GET /api/contact-requests/sent` endpoint'ini geliştirmek.
+- [x] Gelen iletişim istekleri sayfasını oluşturmak.
+- [x] Gönderilen iletişim istekleri sayfasını oluşturmak.
+- [x] Mesaj içeriğini, ilgili ilanı ve gerekli kullanıcı bilgilerini göstermek.
+- [x] Kullanıcıların yalnızca kendileriyle ilgili iletişim kayıtlarını görüntülemesini sağlamak.
+- [x] Boş mesaj listeleri için uygun bilgilendirme göstermek.
 
 ### G. İletişim formu
 
-- [ ] Kübra'nın ilan detay sayfasına iletişim formu eklemek.
-- [ ] Mesaj alanı ve gönderme butonu hazırlamak.
-- [ ] Formu iletişim API'sine bağlamak.
-- [ ] Başarılı gönderim sonrasında kullanıcıya bildirim göstermek.
-- [ ] Hatalı veya başarısız işlemleri kullanıcıya açıklamak.
-- [ ] Mobil uyumlu tasarım sağlamak.
+- [x] Kübra'nın ilan detay sayfasına iletişim formu eklemek.
+- [x] Mesaj alanı ve gönderme butonu hazırlamak.
+- [x] Formu iletişim API'sine bağlamak.
+- [x] Başarılı gönderim sonrasında kullanıcıya bildirim göstermek.
+- [x] Hatalı veya başarısız işlemleri kullanıcıya açıklamak.
+- [x] Mobil uyumlu tasarım sağlamak.
 
 ### H. Modüller arası entegrasyon
 
-- [ ] Favori ve iletişim özelliklerini mevcut kullanıcı oturum sistemine bağlamak.
-- [ ] Yağız'ın ilan modeliyle ilişkileri doğrulamak.
-- [ ] Kübra'nın listeleme ve detay sayfalarına gerekli bileşenleri eklemek.
-- [ ] Nurşen'in ortak frontend tasarımını kullanmak.
-- [ ] Gerekli sayfa yönlendirmelerini ekip ile koordine etmek.
-- [ ] Backend API adresleri ve veri formatlarının uyumunu kontrol etmek.
-- [ ] Modüller birleştirildiğinde temel kullanıcı akışlarını test etmek.
-- [ ] Entegrasyon sırasında tespit edilen sorunları ilgili ekip üyelerine bildirmek.
+- [x] Favori ve iletişim özelliklerini mevcut kullanıcı oturum sistemine bağlamak.
+- [x] Yağız'ın ilan modeliyle ilişkileri doğrulamak.
+- [x] Kübra'nın listeleme ve detay sayfalarına gerekli bileşenleri eklemek.
+- [x] Nurşen'in ortak frontend tasarımını kullanmak.
+- [x] Gerekli sayfa yönlendirmelerini ekip ile koordine etmek.
+- [x] Backend API adresleri ve veri formatlarının uyumunu kontrol etmek.
+- [x] Modüller birleştirildiğinde temel kullanıcı akışlarını test etmek.
+- [x] Entegrasyon sırasında tespit edilen sorunları ilgili ekip üyelerine bildirmek.
 
 ## 3. Görev Nasıl Yapılacak?
 
@@ -264,24 +264,24 @@ Leyla'nın sorumluluğu favoriler, iletişim ve entegrasyon koordinasyonudur.
 
 ## 5. Görevin Kabul Kriterleri
 
-- [ ] Favorite modeli ve ilişkileri oluşturuldu.
-- [ ] Kullanıcı ilanları favorilerine ekleyebiliyor.
-- [ ] Kullanıcı ilanları favorilerinden çıkarabiliyor.
-- [ ] Aynı ilan tekrar tekrar favorilere eklenemiyor.
-- [ ] Favorilerim sayfası çalışıyor.
-- [ ] Kullanıcı yalnızca kendi favorilerine erişebiliyor.
-- [ ] İlan detayında favori butonu çalışıyor.
-- [ ] ContactRequest modeli ve ilişkileri oluşturuldu.
-- [ ] Kullanıcı ilan sahibine iletişim isteği gönderebiliyor.
-- [ ] Gelen iletişim istekleri görüntülenebiliyor.
-- [ ] Gönderilen iletişim istekleri görüntülenebiliyor.
-- [ ] Başka kullanıcıların iletişim kayıtlarına erişilemiyor.
-- [ ] Spam ve kötüye kullanım kontrolleri uygulandı.
-- [ ] Favori ve iletişim ekranları mobil uyumlu.
-- [ ] Mevcut kullanıcı ve ilan modelleriyle entegrasyon tamamlandı.
-- [ ] Temel entegrasyon senaryoları test edildi.
-- [ ] İlgili DİR risk analizleri hazırlandı.
-- [ ] GitHub Pull Request incelemesi tamamlandı.
+- [x] Favorite modeli ve ilişkileri oluşturuldu.
+- [x] Kullanıcı ilanları favorilerine ekleyebiliyor.
+- [x] Kullanıcı ilanları favorilerinden çıkarabiliyor.
+- [x] Aynı ilan tekrar tekrar favorilere eklenemiyor.
+- [x] Favorilerim sayfası çalışıyor.
+- [x] Kullanıcı yalnızca kendi favorilerine erişebiliyor.
+- [x] İlan detayında favori butonu çalışıyor.
+- [x] ContactRequest modeli ve ilişkileri oluşturuldu.
+- [x] Kullanıcı ilan sahibine iletişim isteği gönderebiliyor.
+- [x] Gelen iletişim istekleri görüntülenebiliyor.
+- [x] Gönderilen iletişim istekleri görüntülenebiliyor.
+- [x] Başka kullanıcıların iletişim kayıtlarına erişilemiyor.
+- [x] Spam ve kötüye kullanım kontrolleri uygulandı.
+- [x] Favori ve iletişim ekranları mobil uyumlu. *(iPhone 17 simülatöründe 6/6 kontrol geçti.)*
+- [x] Mevcut kullanıcı ve ilan modelleriyle entegrasyon tamamlandı.
+- [x] Temel entegrasyon senaryoları test edildi.
+- [x] İlgili DİR risk analizleri hazırlandı.
+- [ ] GitHub Pull Request incelemesi tamamlandı. *(PR #19 açıldı, inceleme bekliyor.)*
 
 ## 6. Görev Tamamlandığında
 
@@ -299,3 +299,32 @@ Leyla, kendi yapay zekâ asistanıyla birlikte:
 10. Entegrasyonda çözülmemiş sorunları ilgili ekip üyelerine bildirir.
 
 **Teslim koşulu:** Kullanıcılar ilanları favorilerine ekleyebilmeli, favorilerini yönetebilmeli ve ilan sahiplerine iletişim isteği gönderebilmelidir. Favori ve iletişim modülleri mevcut kullanıcı, ilan ve frontend altyapısıyla uyumlu çalışmalıdır.
+
+## 7. İlerleme ve Teslim Durumu (9 Aralık 2026)
+
+**Branch:** `feature/favorites-contact` · **PR:** #19 (`develop`'a, inceleme bekliyor)
+
+### Tamamlanan işler
+- API sözleşmesi ve Prisma model taslağı (26 Kasım), Yağız'ın `Listing` modeli gelince kesinleştirildi.
+- `Favorite` ve `ContactRequest` modelleri ve migration (`add_favorites_contact`).
+- Favori API'si (`/api/favorites`) ve iletişim API'si (`/api/contact-requests`), ayrı router dosyalarında.
+- Favorilerim sayfası (gerçek veri), Mesajlar sayfası (Gelen/Gönderilen), `FavoriteButton`, `ContactForm`.
+- Kübra'nın ilan kartlarına ve detay sayfasına favori butonu ve iletişim formu yerleştirildi.
+- DREAD risk analizi: `docs/dir/leyla.md`.
+
+### Test sonuçları
+- Backend: favoriler 20/20, iletişim 24/24 (`node --test`).
+- Ön yüz: 73/73 (Nurşen'in ve Kübra'nın testleri dahil).
+- Mutasyon denemesi: bilerek bozulan 8 güvenlik kontrolünün 8'i testlerce yakalandı.
+- Uçtan uca tarayıcı testi (iki hesap, gerçek veritabanı): 10/10 adım geçti. Ayrıntı: `docs/dir/leyla.md`.
+- Mobil görünüm (iPhone 17 simülatörü): 6/6 ekran geçti.
+
+### Bilinen eksikler
+- Ana sayfadaki "Öne çıkan ilanlar" kartları sahte veri ve görsel bir kalp kullanıyor; favoriye kaydetmiyor. Nurşen ile konuşulacak.
+- Giriş formunda iPhone yakınlaştırması görüldü (bu görevin kapsamı dışında, ekip rehberinde not edildi).
+- Spam sınırları hesap başına; çoklu hesapla aşılabilir (e-posta doğrulaması/CAPTCHA önerildi).
+- Otomatik test altyapısı (CI) yok; testler birleştirmeden önce elle çalıştırılmalı.
+
+### Ekibe bildirilenler
+- PR birleştikten sonra herkes `backend` klasöründe `npx prisma migrate dev` çalıştırmalı.
+- Gönderenin e-postasının ilan sahibine gösterilmesi ekipte onaylandı (Zemzem).

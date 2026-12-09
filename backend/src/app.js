@@ -327,6 +327,43 @@ app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
    ADMIN - ILAN DENETIMI
 ======================================== */
 
+app.get(
+  "/api/admin/listings/stats",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const counts = await prisma.listing.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+      });
+
+      const stats = {
+        total: 0,
+        pending: 0,
+        approved: 0,
+        rejected: 0,
+      };
+
+      for (const row of counts) {
+        const count = row._count._all;
+        stats.total += count;
+
+        if (row.status === "PENDING") stats.pending = count;
+        if (row.status === "APPROVED") stats.approved = count;
+        if (row.status === "REJECTED") stats.rejected = count;
+      }
+
+      return res.json({ stats });
+    } catch (error) {
+      console.error("Ilan istatistikleri hatasi:", error);
+      return res.status(500).json({
+        message: "Ilan istatistikleri yuklenemedi.",
+      });
+    }
+  }
+);
+
 // Tum ilanlari durumlarina gore listeleme
 app.get(
   "/api/admin/listings",
@@ -1122,6 +1159,14 @@ app.delete(
 // Genel ilan listeleme ve detay (Kübra, #12): yalnızca GET isteklerini karşılar.
 const { createListingsRouter } = require("./listings/listingsRouter");
 app.use("/api/listings", createListingsRouter(prisma));
+
+// Favoriler (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/favorites/favoritesRouter.js
+const { createFavoritesRouter } = require("./favorites/favoritesRouter");
+app.use("/api/favorites", createFavoritesRouter(prisma, requireAuth));
+
+// İletişim istekleri (Leyla): tüm rotalar requireAuth ile korunur. Ayrıntı: src/contactRequests/contactRequestsRouter.js
+const { createContactRequestsRouter } = require("./contactRequests/contactRequestsRouter");
+app.use("/api/contact-requests", createContactRequestsRouter(prisma, requireAuth));
 
 module.exports = {
   app,

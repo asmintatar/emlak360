@@ -21,8 +21,10 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sessions Session[]
-  listings Listing[]
+  sessions        Session[]
+  listings        Listing[]
+  favorites       Favorite[]
+  contactRequests ContactRequest[]
 }
 
 model Session {
@@ -59,8 +61,10 @@ model Listing {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
-  user   User           @relation(fields: [userId], references: [id])
-  images ListingImage[]
+  user            User             @relation(fields: [userId], references: [id])
+  images          ListingImage[]
+  favorites       Favorite[]
+  contactRequests ContactRequest[]
 
   @@index([userId])
   @@index([status])
@@ -75,4 +79,32 @@ model ListingImage {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId])
+}
+
+// Favoriler ve iletişim istekleri (Leyla) — tasarım: docs/architecture/FAVORITES_CONTACT_MODEL.md
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  listingId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([listingId])
+}
+
+model ContactRequest {
+  id        Int      @id @default(autoincrement())
+  senderId  Int
+  listingId Int
+  message   String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+
+  sender  User    @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, createdAt])
+  @@index([listingId, senderId, createdAt])
 }

@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LoaderCircle, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { ListingError, fetchListings } from './listingsService.js'
 import ListingCard from './ListingCard.jsx'
+import { TURKIYE_ILLERI, getDistricts } from '../../data/turkiye.js'
 import {
   LISTING_TYPE_LABELS,
   PROPERTY_TYPE_LABELS,
@@ -201,7 +202,17 @@ function FilterPanel({ open, initialFilters, canClear, onApply, onClear }) {
   const [draft, setDraft] = useState(initialFilters)
   const [formError, setFormError] = useState('')
 
-  const change = (event) => setDraft({ ...draft, [event.target.name]: event.target.value })
+  
+const change = (event) => {
+  const { name, value } = event.target
+
+  setDraft((previous) => ({
+    ...previous,
+    [name]: value,
+    ...(name === 'city' ? { district: '' } : {}),
+  }))
+}
+
 
   function submit(event) {
     event.preventDefault()
@@ -232,8 +243,37 @@ function FilterPanel({ open, initialFilters, canClear, onApply, onClear }) {
 
         {formError && <div className="alert error">{formError}</div>}
 
-        <label>İl<input name="city" value={draft.city} onChange={change} placeholder="ör. İstanbul" /></label>
-        <label>İlçe<input name="district" value={draft.district} onChange={change} placeholder="ör. Kadıköy" /></label>
+        
+<label>
+  İl
+  <select name="city" value={draft.city} onChange={change}>
+    <option value="">Tüm iller</option>
+    {TURKIYE_ILLERI.map((city) => (
+      <option key={city} value={city}>
+        {city}
+      </option>
+    ))}
+  </select>
+</label>
+
+        
+<label>
+  İlçe
+  <select
+    name="district"
+    value={draft.district}
+    onChange={change}
+    disabled={!draft.city}
+  >
+    <option value="">Tüm ilçeler</option>
+    {getDistricts(draft.city).map((district) => (
+      <option key={district} value={district}>
+        {district}
+      </option>
+    ))}
+  </select>
+</label>
+
 
         <fieldset className="listings-segment">
           <legend>İlan tipi</legend>

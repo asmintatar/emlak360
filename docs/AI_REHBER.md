@@ -855,6 +855,67 @@ Belirlenen risklere yönelik yetkilendirme, veri doğrulama ve dosya güvenliği
 - **Leyla:** Detay sayfasında `data-integration-slot="favorite-contact"` alanı ayrıldı; `listing.id` ve `listing.user.id` kullanılabilir.
 - **Ekip:** İlanın açık adresi (`address`) şu an herkese açık gösterilmiyor; gösterilmesi istenirse karar verilmeli.
 
+
+### Leyla Erdemir — İletişim, Favoriler ve Entegrasyon
+
+**Tarih:** 9 Aralık 2026  
+**Branch:** feature/favorites-contact  
+**Durum:** Kod tamamlandı; otomatik testler ve iki hesapla uçtan uca tarayıcı testi geçti. PR inceleme bekliyor.  
+**İlgili Issue:** Bu görev için açılmış bir Issue yok.  
+**Pull Request:** #19 (develop'a)
+
+#### Yapılan çalışmalar
+
+- Favoriler: ekleme, çıkarma, listeleme; Favorilerim sayfası; ilan kartları ve detay sayfası için `FavoriteButton`; favori durumunu sayfalar arasında paylaşan `FavoritesProvider`.
+- İletişim istekleri: ilan sahibine mesaj gönderme, Gelen/Gönderilen sekmeli Mesajlar sayfası, detay sayfası için `ContactForm`.
+- Entegrasyon: develop birleştirmeleri ve çakışma çözümleri (`App.jsx`, `app.js`), Kübra'nın sayfalarına bileşen yerleştirme, uçtan uca test.
+- DREAD risk analizi (Risk 7, 8, 10 ve Ek Risk L1).
+
+#### Eklenen veya değiştirilen dosyalar
+
+- `backend/src/favorites/`, `backend/src/contactRequests/` (yeni; router ve testler)
+- `backend/prisma/schema.prisma` (`Favorite`, `ContactRequest`; `User` ve `Listing`'e ilişki alanları), migration `add_favorites_contact`
+- `frontend/src/features/favorites/`, `frontend/src/features/contact/` (yeni), `frontend/src/pages/FavoritesPage.*`, `frontend/src/pages/ContactRequestsPage.*`
+- Bağlantı satırları: `backend/src/app.js` (2 router), `frontend/src/App.jsx` (provider, 2 rota, menüde "Mesajlar")
+- Kübra'nın dosyaları: `ListingCard.jsx` ve `ListingDetailPage.jsx`'e yalnızca bileşenler yerleştirildi (onun bıraktığı entegrasyon alanına).
+- Belgeler: `docs/architecture/API_CONTRACT.md` (Favoriler ve İletişim bölümü), `docs/architecture/FAVORITES_CONTACT_MODEL.md`, `docs/dir/leyla.md`, `docs/tasks/leyla.md`, `docs/yz-beyani/`
+
+#### API veya veritabanı değişiklikleri
+
+- `GET/POST /api/favorites`, `DELETE /api/favorites/:listingId`, `GET /api/favorites/ids`
+- `POST /api/contact-requests`, `GET /api/contact-requests/received`, `GET /api/contact-requests/sent`
+- Yeni tablolar: `Favorite` (`@@unique([userId, listingId])`), `ContactRequest`; ilan veya kullanıcı silinince Cascade.
+- Tüm uç noktalar `requireAuth` ile korunur; kimlik yalnızca oturumdan alınır; mesajın alıcısı `listing.userId`'den belirlenir.
+
+#### Yapılan testler ve sonuçları
+
+- Backend (`node --test`): favoriler 20/20, iletişim 24/24 (sahte veritabanıyla gerçek HTTP istekleri).
+- Ön yüz (Vitest): 73/73 (Nurşen'in ve Kübra'nın testleri dahil; 5 entegrasyon testi).
+- Mutasyon denemesi: 8/8 güvenlik kontrolü bozulduğunda testler yakaladı.
+- Uçtan uca tarayıcı testi (iki hesap, yerel PostgreSQL): 10/10 adım geçti.
+- Mobil görünüm (iPhone 17 simülatörü): 6/6 ekran geçti.
+
+#### DİR risk değerlendirmeleri
+
+- Risk 7 (favorilere yetkisiz erişim): 6,8 → kalan 3,8 (Düşük).
+- Risk 8 (iletişim spamı): 7,6 → kalan 5,2 (Orta).
+- Risk 10 (entegrasyon hataları): 7,0 → kalan 4,6 (Orta).
+- Ek Risk L1 (gönderen e-postasının ifşası): 5,8 → kalan 4,4 (Orta). Ayrıntılar: `docs/dir/leyla.md`.
+
+#### Bilinen eksikler
+
+- Ana sayfa "Öne çıkan ilanlar" kartları sahte veri ve görsel kalp kullanıyor (kaydetmiyor).
+- Spam sınırları hesap başına; çoklu hesapla aşılabilir.
+- CI (otomatik test) yok.
+
+#### Diğer ekip üyelerinin dikkat etmesi gerekenler
+
+- **Herkes:** PR #19 birleştikten sonra `backend` klasöründe `npx prisma migrate dev` çalıştırılmalı.
+- **Nurşen:** Ana sayfadaki sahte kalp kalite testinde hata olarak bulundu; kartlar gerçek ilanlarla değiştirilirse `FavoriteButton` doğrudan kullanılabilir (`<FavoriteButton listingId={listing.id} />`).
+- **Zemzem:** Spam önlemini güçlendirmek için kayıtta e-posta doğrulaması önerilir.
+- **Asmin:** Test senaryoları ve uçtan uca test adımları `docs/dir/leyla.md` içinde.
+- **Giriş formunun sahibi:** iPhone simülatöründe şifre kutusuna dokununca ekran yakınlaşıp geri uzaklaşmadı. Kutuların yazı boyutu 13 piksel; iPhone 16 pikselden küçük kutularda bunu yapabiliyor. Telefon ekranında 16 piksel yapmak önerilir.
+
 ---
 12. YAPAY ZEKÂ ASİSTANLARI İÇİN ZORUNLU TALİMATLAR
 Bu belge, Emlak360 üzerinde çalışan bütün ekip üyelerinin yapay zekâ asistanları tarafından ortak bağlam olarak kullanılacaktır.

@@ -4,6 +4,9 @@ import AdminPanel from './pages/AdminPanel'
 import { CreateListingPage, EditListingPage, MyListingsPage } from './pages/ListingManagement'
 import ListingsPage from './features/listings/ListingsPage.jsx'
 import ListingDetailPage from './features/listings/ListingDetailPage.jsx'
+import FavoritesPage from './pages/FavoritesPage'
+import ContactRequestsPage from './pages/ContactRequestsPage'
+import { FavoritesProvider } from './features/favorites/FavoritesProvider'
 import { AuthProvider } from './auth'
 import { useAuth } from './useAuth'
 import { requestApi } from './api'
@@ -102,6 +105,7 @@ function Header() {
           <Link to="/ilan-ver">İlan Ver</Link>
           {user && <Link to="/ilanlarim">İlanlarım</Link>}
           {user && <Link to="/favoriler">Favoriler</Link>}
+          {user && <Link to="/iletisim-istekleri">Mesajlar</Link>}
           {user?.role === 'ADMIN' && <Link to="/admin">Yönetici Paneli</Link>}
           {user ? (
             <div className="nav-user">
@@ -469,6 +473,7 @@ function PlaceholderPage({ title }) {
 export default function App() {
   return (
     <AuthProvider>
+      <FavoritesProvider>
       <BrowserRouter>
         <Header />
         <Routes>
@@ -481,12 +486,14 @@ export default function App() {
           <Route path="/ilan-ver" element={<CreateListingPage />} />
 <Route path="/ilanlarim" element={<MyListingsPage />} />
 <Route path="/ilan-duzenle/:id" element={<EditListingPage />} />
-          <Route path="/favoriler" element={<PlaceholderPage title="Favoriler" />} />
+          <Route path="/favoriler" element={<FavoritesPage />} />
+          <Route path="/iletisim-istekleri" element={<ContactRequestsPage />} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />
       </BrowserRouter>
+      </FavoritesProvider>
     </AuthProvider>
   )
 }

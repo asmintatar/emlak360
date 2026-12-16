@@ -56,6 +56,9 @@ describe('Emlak360 kullanıcı arayüzü', () => {
       if (url.endsWith('/auth/login') || url.endsWith('/users/profile')) {
         return reply({ user: activeUser })
       }
+      if (url.endsWith('/admin/listings/stats')) return reply({
+        stats: { total: 2, pending: 0, approved: 2, rejected: 0 },
+      })
       if (url.endsWith('/admin/users')) return reply({
         users: [activeUser, { ...account, id: 2, name: 'Diğer Kullanıcı', email: 'other@example.com' }],
       })

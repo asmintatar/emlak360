@@ -171,3 +171,38 @@ test('MOD-06: Gecersiz ilan durumu 400 donmeli', async () => {
 
   assert.equal(response.status, 400)
 })
+
+test('LIST-01: Oturumsuz ilan duzenleme 401', async () => {
+  const response = await request('/api/listings/1', null, 'PATCH')
+  assert.equal(response.status, 401)
+})
+
+test('LIST-02: Oturumsuz fotograf ekleme 401', async () => {
+  const response = await request('/api/listings/1/images', null, 'POST')
+  assert.equal(response.status, 401)
+})
+
+test('LIST-03: Gecersiz ilan ID ile duzenleme 400', async () => {
+  const cookie = await loginAsUser()
+  const response = await fetch(`${API_URL}/api/listings/abc`, {
+    method: 'PATCH',
+    headers: {
+      Cookie: cookie,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ title: 'Yeni ilan basligi' })
+  })
+  assert.equal(response.status, 400)
+})
+
+test('LIST-04: Gecersiz ilan ID ile fotograf ekleme 400', async () => {
+  const cookie = await loginAsUser()
+  const response = await request('/api/listings/abc/images', cookie, 'POST')
+  assert.equal(response.status, 400)
+})
+
+test('LIST-05: Bulunamayan ilana fotograf ekleme 404', async () => {
+  const cookie = await loginAsUser()
+  const response = await request('/api/listings/2147483647/images', cookie, 'POST')
+  assert.equal(response.status, 404)
+})

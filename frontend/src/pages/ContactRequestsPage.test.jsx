@@ -28,6 +28,7 @@ function backend({ receivedList = received, sentList = sent } = {}) {
     if (url.endsWith('/favorites/ids')) return reply({ listingIds: [] })
     if (url.endsWith('/contact-requests/received')) return reply({ contactRequests: receivedList })
     if (url.endsWith('/contact-requests/sent')) return reply({ contactRequests: sentList })
+    if (/\/conversations\/\d+\/replies$/.test(url)) return reply({ replies: [] })
     return reply({}, 404)
   })
 }
@@ -54,10 +55,10 @@ describe('İletişim istekleri sayfası', () => {
     vi.stubGlobal('fetch', backend())
     render(<App />)
 
-    expect(await screen.findByText('Leyla Erdemir')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /leyla@example.com/ })).toHaveAttribute('href', 'mailto:leyla@example.com')
-    expect(screen.getByRole('link', { name: 'Deniz Manzaralı Daire' })).toHaveAttribute('href', '/ilanlar/10')
-    expect(screen.getByText('Merhaba, daireyi hafta sonu görebilir miyim?')).toBeInTheDocument()
+    expect((await screen.findAllByText('Leyla Erdemir')).length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: /Deniz Manzaralı Daire/ })).toHaveAttribute('href', '/ilanlar/10')
+    expect(screen.getAllByText('Merhaba, daireyi hafta sonu görebilir miyim?').length).toBeGreaterThan(0)
+    expect(screen.getByRole('textbox', { name: 'Yanıt yaz' })).toBeInTheDocument()
   })
 
   it('Gönderilen sekmesine geçince kendi mesajlarını gösterir', async () => {
@@ -67,7 +68,7 @@ describe('İletişim istekleri sayfası', () => {
 
     await user.click(await screen.findByRole('tab', { name: /Gönderilen/ }))
 
-    expect(await screen.findByText('Villanın aidatı ne kadar acaba?')).toBeInTheDocument()
+    expect((await screen.findAllByText('Villanın aidatı ne kadar acaba?')).length).toBeGreaterThan(0)
     expect(screen.queryByText('Leyla Erdemir')).not.toBeInTheDocument()
     expect(window.location.search).toBe('?sekme=gonderilen')
   })

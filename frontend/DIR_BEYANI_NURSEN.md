@@ -2,17 +2,17 @@
 
 **Sorumlu:** Nurşen Akay
 **Kapsam:** Ana sayfa, kayıt ve giriş formları, oturum durumu, profil ve şifre değiştirme arayüzleri
-**Yöntem:** DREAD kriterleri 1–10 arasında puanlanmış, ortalamaları risk seviyesiyle birlikte değerlendirilmiştir.
+**Yöntem:** DREAD kriterleri `docs/AI_REHBER.md` Bölüm 9'a göre 0–10 arasında puanlanmıştır (0–3,9 Düşük, 4–6,9 Orta, 7–10 Yüksek).
 
 ## Risk değerlendirmesi
 
 | Risk | Damage | Reproducibility | Exploitability | Affected users | Discoverability | Ortalama | Seviye |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Form doğrulamasının hatalı veya eksik olması | 5 | 7 | 6 | 7 | 7 | 6.4 | Orta |
-| Arayüzde oturum durumunun yanlış gösterilmesi | 8 | 6 | 5 | 8 | 6 | 6.6 | Yüksek |
-| Profil/şifre bilgilerinin hatalı iletilmesi veya hata yönetimi | 8 | 5 | 5 | 6 | 5 | 5.8 | Orta |
-| Mobil ekranda temel işlemlerin kullanılamaması | 6 | 7 | 3 | 8 | 8 | 6.4 | Orta |
-| API hatasının kullanıcıya anlaşılmaz gösterilmesi | 5 | 7 | 3 | 7 | 8 | 6.0 | Orta |
+| Form doğrulamasının hatalı veya eksik olması | 5 | 7 | 6 | 7 | 7 | 6,4 | Orta |
+| Arayüzde oturum durumunun yanlış gösterilmesi | 8 | 6 | 5 | 8 | 6 | 6,6 | Orta |
+| Profil/şifre bilgilerinin hatalı iletilmesi veya hata yönetimi | 8 | 5 | 5 | 6 | 5 | 5,8 | Orta |
+| Mobil ekranda temel işlemlerin kullanılamaması | 6 | 7 | 3 | 8 | 8 | 6,4 | Orta |
+| API hatasının kullanıcıya anlaşılmaz gösterilmesi | 5 | 7 | 3 | 7 | 8 | 6,0 | Orta |
 
 ## Mevcut azaltıcı kontroller
 
